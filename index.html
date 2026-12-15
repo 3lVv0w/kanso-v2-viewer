@@ -767,7 +767,7 @@
       const spineOffset = effSpinePos === "cpu" ? -20.0 : (effSpinePos === "bal" ? -8.0 : 0.0);
       const spineX = base.family === "itx" ? ((w - 140) / 2 + spineOffset) : 0;
       const cpuCoolerStyle = supportsSpine
-        ? (effSpinePos === "cpu" ? "axp67" : (effSpinePos === "bal" ? "axp53" : "axp47"))
+        ? (effSpinePos === "cpu" ? "l9x65" : (effSpinePos === "bal" ? "axp53" : "axp47"))
         : "axp47";
       const coolerMax = base.family !== "itx"
         ? base.coolerMax
@@ -777,7 +777,7 @@
             : (effSpinePos === "bal" ? "58 mm CPU / 68 mm GPU (Pos 2)" : "50 mm CPU / 76 mm GPU (Pos 1)"))
           : "50 mm low-profile (47 mm rec.)");
       const cpuCoolerBom = effSpinePos === "cpu"
-        ? "Thermalright AXP120-X67 / NH-L12S (67 mm)"
+        ? "Noctua NH-L9x65 chromax.black (95×95×65 mm · NF-A9x14)"
         : (effSpinePos === "bal"
           ? "Thermalright AXP90-X53 Full Copper (53 mm)"
           : "Thermalright AXP90-X47 Full Copper (47 mm)");
@@ -877,7 +877,7 @@
           gpuBomSpec = "MSI GeForce RTX 5080 16G GAMING TRIO OC (338×140×50 · 360W)";
           gpuPowerW = 360;
           extraGpuKg = 0.0;
-          psuNote = `Full ATX 166 mm × 322 mm × 418 mm (${volume}, Spine Pos 3 · 70/56): shifts spine −20 mm for 67 mm AXP120-X67 / NH-L12S CPU cooler + ≤56 mm GPU + RM1000e.`;
+          psuNote = `Full ATX 166 mm × 322 mm × 418 mm (${volume}, Spine Pos 3 · 70/56): shifts spine −20 mm for 65 mm Noctua NH-L9x65 chromax.black CPU cooler + ≤56 mm GPU + RM1000e.`;
         }
       } else if (base.id === "kaio") {
         gpuReal = {
@@ -1836,6 +1836,8 @@
       COPPER: [0.80, 0.45, 0.24],
       NOCTUA_TAN: [0.78, 0.70, 0.56],
       NOCTUA_BROWN: [0.38, 0.21, 0.14],
+      CHROMAX_HS: [0.17, 0.18, 0.21],
+      CHROMAX_FAN: [0.12, 0.13, 0.15],
       GPU_FE_FRAME: [0.34, 0.36, 0.40],
       GPU_FIN: [0.16, 0.17, 0.20],
       RAM_HS: [0.15, 0.16, 0.18],
@@ -3091,51 +3093,55 @@
         }
       });
       const coolerStyle = v.cpuCoolerStyle || "axp47";
-      const cpuFanSz = coolerStyle === "axp67" ? 120 : 92;
-      const cpuFanX = coolerStyle === "axp67" ? 74.8 : (coolerStyle === "axp53" ? 60.3 : 54.3);
+      const isL9x65 = coolerStyle === "l9x65";
+      const cpuFanSz = 92;
+      const cpuFanThick = isL9x65 ? 14 : 15;
+      const cpuFanX = isL9x65 ? 72.8 : (coolerStyle === "axp53" ? 60.3 : 54.3);
       makePart({
-        id: "hw_cpu_cooler_copper", layer: "hardware", group: "hardware", color: PALETTE.COPPER, explodeVec: [44, 6, 0],
+        id: "hw_cpu_cooler_copper", layer: "hardware", group: "hardware", color: isL9x65 ? PALETTE.CHROMAX_HS : PALETTE.COPPER, explodeVec: [44, 6, 0],
         build: (mb) => {
           const cy = 17.0 + yShift, cz = -hz + 88.0;
-          const finCx = coolerStyle === "axp67" ? 43.6 : (coolerStyle === "axp53" ? 36.5 : 33.5);
-          const finD = coolerStyle === "axp67" ? 46.4 : (coolerStyle === "axp53" ? 32.2 : 26.2);
-          const pipeX = coolerStyle === "axp67" ? 23.5 : (coolerStyle === "axp53" ? 23.0 : 21.2);
-          const pipeDys = coolerStyle === "axp67" ? [-30, -18, -6, 6, 18, 30] : [-26, -10, 10, 26];
-          const nFinsCpu = coolerStyle === "axp67" ? 18 : 15;
-          mb.addBox(17.6 + spineX, cy, cz, 5.6, 40.0, 40.0, false);
+          const finCx = isL9x65 ? 42.6 : (coolerStyle === "axp53" ? 36.5 : 33.5);
+          const finD = isL9x65 ? 46.0 : (coolerStyle === "axp53" ? 32.2 : 26.2);
+          const pipeX = isL9x65 ? 22.8 : (coolerStyle === "axp53" ? 23.0 : 21.2);
+          const pipeDys = [-26, -10, 10, 26];
+          const nFinsCpu = isL9x65 ? 20 : 15;
+          const finSpan = isL9x65 ? 95.0 : 94.5;
+          const finZSpan = isL9x65 ? 94.0 : 93.0;
+          mb.addBox((isL9x65 ? 17.2 : 17.6) + spineX, cy, cz, isL9x65 ? 4.8 : 5.6, 40.0, 40.0, false);
           pipeDys.forEach((dy) => {
-            mb.addCylinder([pipeX + spineX, cy + dy], 2.75, cz - 46.0, cz + 46.0, "z", 8, true);
+            mb.addCylinder([pipeX + spineX, cy + dy], 2.75, cz - (isL9x65 ? 46.8 : 46.0), cz + (isL9x65 ? 46.8 : 46.0), "z", 8, true);
           });
           for (let f = 0; f < nFinsCpu; f++) {
-            const fz = (cz - 46.5) + f * (93.0 / (nFinsCpu - 1));
-            mb.addBox(finCx + spineX, cy, fz, finD, 94.5, 1.0, true);
+            const fz = (cz - finZSpan / 2) + f * (finZSpan / (nFinsCpu - 1));
+            mb.addBox(finCx + spineX, cy, fz, finD, finSpan, 1.0, true);
           }
-          mb.addBox(finCx + spineX, cy - 46.5, cz, finD, 1.5, 94.0, true);
-          mb.addBox(finCx + spineX, cy + 46.5, cz, finD, 1.5, 94.0, true);
+          mb.addBox(finCx + spineX, cy - finSpan / 2, cz, finD, 1.5, finSpan, true);
+          mb.addBox(finCx + spineX, cy + finSpan / 2, cz, finD, 1.5, finSpan, true);
         }
       });
       const itxCpuFanCtr = [cpuFanX + spineX, 17.0 + yShift, -hz + 88.0];
       makePart({
-        id: "hw_cpu_fan_frame", layer: "hardware", group: "hardware", color: PALETTE.NOCTUA_TAN, explodeVec: [50, 6, 0],
-        build: (mb) => addDetailedFan(mb, null, itxCpuFanCtr, cpuFanSz, 15, "x", 7, false)
+        id: "hw_cpu_fan_frame", layer: "hardware", group: "hardware", color: isL9x65 ? PALETTE.CHROMAX_FAN : PALETTE.NOCTUA_TAN, explodeVec: [50, 6, 0],
+        build: (mb) => addDetailedFan(mb, null, itxCpuFanCtr, cpuFanSz, cpuFanThick, "x", 7, false)
       });
       makePart({
-        id: "hw_cpu_fan_pads", layer: "hardware", group: "hardware", color: PALETTE.NOCTUA_BROWN, explodeVec: [50, 6, 0],
-        build: (mb) => addFanCornerPads(mb, itxCpuFanCtr, cpuFanSz, 15, "x")
+        id: "hw_cpu_fan_pads", layer: "hardware", group: "hardware", color: isL9x65 ? PALETTE.TPU : PALETTE.NOCTUA_BROWN, explodeVec: [50, 6, 0],
+        build: (mb) => addFanCornerPads(mb, itxCpuFanCtr, cpuFanSz, cpuFanThick, "x")
       });
       makePart({
-        id: "hw_cpu_fan_blades", layer: "hardware", group: "hardware", color: PALETTE.NOCTUA_BROWN, explodeVec: [50, 6, 0],
+        id: "hw_cpu_fan_blades", layer: "hardware", group: "hardware", color: isL9x65 ? PALETTE.CHROMAX_HS : PALETTE.NOCTUA_BROWN, explodeVec: [50, 6, 0],
         spin: { center: itxCpuFanCtr, axis: "x", dir: 1, speedScale: 1.25 },
-        build: (mb) => addDetailedFan(null, mb, itxCpuFanCtr, cpuFanSz, 15, "x", 7, true, false)
+        build: (mb) => addDetailedFan(null, mb, itxCpuFanCtr, cpuFanSz, cpuFanThick, "x", 7, true, false)
       });
       makePart({
         id: "hw_cpu_fan_led", layer: "hardware", group: "hardware", color: PALETTE.LED_GLOW, isLed: true, ledPhase: 0.42, explodeVec: [50, 6, 0],
-        build: (mb) => addFanLedHalo(mb, itxCpuFanCtr, cpuFanSz, 15, "x")
+        build: (mb) => addFanLedHalo(mb, itxCpuFanCtr, cpuFanSz, cpuFanThick, "x")
       });
       makePart({
         id: "hw_cpu_fan_hub_led", layer: "hardware", group: "hardware", color: PALETTE.LED_GLOW, isLed: true, ledPhase: 0.42, explodeVec: [50, 6, 0],
         spin: { center: itxCpuFanCtr, axis: "x", dir: 1, speedScale: 1.25 },
-        build: (mb) => addFanHubLed(mb, itxCpuFanCtr, cpuFanSz, 15, "x")
+        build: (mb) => addFanHubLed(mb, itxCpuFanCtr, cpuFanSz, cpuFanThick, "x")
       });
 
       addRealPsuDetails(makePart, {
