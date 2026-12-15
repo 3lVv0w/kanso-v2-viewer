@@ -59,8 +59,8 @@
         </div>
       </div>
 
-      <!-- 6-Step Stepper Bar -->
-      <nav id="stepperNav" aria-label="Explorer Steps" class="flex md:grid md:grid-cols-6 gap-1.5 overflow-x-auto stepper-scroll pb-0.5 md:pb-0">
+      <!-- 7-Step Stepper Bar -->
+      <nav id="stepperNav" aria-label="Explorer Steps" class="flex md:grid md:grid-cols-7 gap-1.5 overflow-x-auto stepper-scroll pb-0.5 md:pb-0">
         <button data-step="chassis" class="min-w-[132px] md:min-w-0 shrink-0 text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-2">
           <span class="step-num w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0">1</span>
           <span class="min-w-0 flex-1">
@@ -89,15 +89,22 @@
             <span id="stepSub-simulation" class="block text-[10px] truncate opacity-80">Thermal + Flow</span>
           </span>
         </button>
-        <button data-step="cad" class="min-w-[132px] md:min-w-0 shrink-0 text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-2">
+        <button data-step="assembly" class="min-w-[132px] md:min-w-0 shrink-0 text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-2">
           <span class="step-num w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0">5</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-semibold truncate">Assembly</span>
+            <span id="stepSub-assembly" class="block text-[10px] truncate opacity-80">Manual 1–8</span>
+          </span>
+        </button>
+        <button data-step="cad" class="min-w-[132px] md:min-w-0 shrink-0 text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-2">
+          <span class="step-num w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0">6</span>
           <span class="min-w-0 flex-1">
             <span class="block text-xs font-semibold truncate">CAD &amp; DFAM</span>
             <span id="stepSub-cad" class="block text-[10px] truncate opacity-80">Overview · 9/10 layers</span>
           </span>
         </button>
         <button data-step="bom" class="min-w-[132px] md:min-w-0 shrink-0 text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-2">
-          <span class="step-num w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0">6</span>
+          <span class="step-num w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0">7</span>
           <span class="min-w-0 flex-1">
             <span class="block text-xs font-semibold truncate">Specs &amp; BOM</span>
             <span id="stepSub-bom" class="block text-[10px] truncate opacity-80">13 Parts</span>
@@ -129,6 +136,7 @@
               <span id="explodeVal" class="font-mono tabular-nums text-[var(--foreground)] w-8 text-right">0%</span>
             </label>
             <button id="viewportXrayBtn" class="px-2 py-1 text-xs rounded-md border transition-colors" title="Toggle translucent X-Ray outer panels">X-Ray</button>
+            <button id="viewportManualBtn" class="px-2 py-1 text-xs rounded-md border transition-colors" title="Open Interactive IKEA 3D Assembly Manual (Steps 1–8)">Manual 1–8</button>
           </div>
         </div>
 
@@ -433,10 +441,14 @@
                 </div>
               </div>
 
-              <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="space-y-1.5 text-xs">
                 <label class="flex items-center gap-1.5 cursor-pointer select-none text-[var(--muted-foreground)]">
                   <input id="toggleTieRod" type="checkbox" checked class="accent-[var(--primary)]" />
                   <span>Steel Tie-Rod / Anti-Sag Brace</span>
+                </label>
+                <label id="gpuStructToggleWrap" class="flex items-center gap-1.5 cursor-pointer select-none text-[var(--muted-foreground)]">
+                  <input id="toggleGpuStruct" type="checkbox" checked class="accent-[var(--primary)]" />
+                  <span>Structural GPU Subframe (K-GPU-STRUCT)</span>
                 </label>
               </div>
 
@@ -444,7 +456,62 @@
             </div>
           </section>
 
-          <!-- STEP 5: CAD LAYERS & DFAM INSPECTOR -->
+          <!-- STEP 5: IKEA STEP-BY-STEP 3D ASSEMBLY MANUAL -->
+          <section data-step-panel="assembly" class="hidden space-y-3">
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span id="asmStepBadge" class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-mono font-bold text-base flex items-center justify-center shrink-0">01</span>
+                  <div class="min-w-0">
+                    <h3 id="asmStepTitle" class="text-sm font-semibold tracking-tight truncate">Corner Rails &amp; Brass Inserts</h3>
+                    <p id="asmStepSubtitle" class="text-[11px] text-[var(--muted-foreground)] truncate">Step 1 of 8 · Skeleton build</p>
+                  </div>
+                </div>
+                <button id="asmModeToggleBtn" class="px-2 py-1 text-[11px] font-mono rounded-md border transition-colors shrink-0" title="Toggle progressive assembly isolation vs full assembled view">Manual: ON</button>
+              </div>
+
+              <div id="asmStageBtns" class="grid grid-cols-8 gap-1"></div>
+
+              <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+                <button id="asmPrevBtn" class="px-2 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors truncate">← Prev</button>
+                <button id="asmPlayBtn" class="col-span-2 px-2 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity truncate">▶ Auto-Play</button>
+                <button id="asmNextBtn" class="px-2 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors truncate">Next →</button>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--card-border)] text-xs">
+                <div class="flex items-center gap-3">
+                  <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                    <input id="asmAutoCamChk" type="checkbox" checked class="accent-[var(--primary)]" />
+                    <span class="text-[11px] text-[var(--muted-foreground)]">Auto-orbit</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                    <input id="asmHighlightChk" type="checkbox" checked class="accent-[var(--primary)]" />
+                    <span class="text-[11px] text-[var(--muted-foreground)]">Highlight stage</span>
+                  </label>
+                </div>
+                <button id="asmReplayBtn" class="text-[11px] font-medium text-[var(--link)] hover:underline shrink-0">↺ Replay fly-in</button>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Hardware &amp; Fasteners</h3>
+                <span id="asmFastenersSummary" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">0 Screws</span>
+              </div>
+              <div id="asmFastenersGrid" class="grid grid-cols-2 gap-1.5 text-xs"></div>
+            </div>
+
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Parts in This Step</h3>
+                <span id="asmPartsCount" class="text-[11px] font-mono text-[var(--muted-foreground)]">0 Items</span>
+              </div>
+              <div id="asmPartsList" class="space-y-1.5 text-xs"></div>
+              <div id="asmStepTip" class="mt-2 p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 text-[11px] text-[var(--foreground)] leading-snug"></div>
+            </div>
+          </section>
+
+          <!-- STEP 6: CAD LAYERS & DFAM INSPECTOR -->
           <section data-step-panel="cad" class="hidden space-y-3">
             <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2">
               <div class="flex items-center justify-between gap-2">
@@ -479,6 +546,31 @@
 
           <!-- STEP 6: SPECS & HARDWARE BOM -->
           <section data-step-panel="bom" class="hidden space-y-3">
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Build Summary &amp; Export</h3>
+                <span id="exportStatusMsg" class="text-[11px] text-[var(--muted-foreground)] truncate">Ready to export</span>
+              </div>
+              <div id="buildSummaryHighlights" class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs"></div>
+              <div class="grid grid-cols-3 gap-1.5 pt-1">
+                <button id="exportBuildSpecBtn" class="px-2 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity truncate" title="Download structured Build Spec (.json)">
+                  Export Spec (.json)
+                </button>
+                <button id="exportBuildSummaryBtn" class="px-2 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors truncate" title="Download Markdown Build Summary (.md)">
+                  Summary (.md)
+                </button>
+                <button id="copyBuildSummaryBtn" class="px-2 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors truncate" title="Copy Markdown Build Summary to clipboard">
+                  Copy Summary
+                </button>
+              </div>
+              <details class="pt-1 border-t border-[var(--card-border)]">
+                <summary class="text-[11px] font-medium text-[var(--link)] cursor-pointer select-none hover:underline">
+                  Preview Markdown Build Summary
+                </summary>
+                <pre id="buildSummaryPreview" class="mt-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[11px] font-mono leading-relaxed text-[var(--foreground)] max-h-56 overflow-auto whitespace-pre-wrap break-words"></pre>
+              </details>
+            </div>
+
             <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <h3 id="specTitle" class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Kanso Specs</h3>
@@ -534,7 +626,10 @@
       { sku: "K-END-166",   name: "AIO ITX 166 mm Base Endplates", spec: "Wide 166 mm Shell (K-AIO Base + K9/K11 Full ATX)", fits: ["k9", "k11", "kaio"] },
       { sku: "K-FW-126",    name: "FW 126 mm Shell + ITX Tray", spec: "Shifted +X Tray + 120 mm Duct + I/O", fits: ["fw5", "fw7"] },
       { sku: "K-ATX-KIT",   name: "Full ATX PS/2 Lower Bay Kit", spec: "1000W+ ATX 3.1 (150×86×140) + Astral 5090 / LC 65 mm rad clearance", fits: ["k9", "k11", "kaio"] },
-      { sku: "K-SPINE-3POS", name: "3-Position Sliding Spine Kit", spec: "166 mm Shell · 50/76 · 58/68 · 70/56 mm CPU/GPU split", fits: ["k9", "k11", "kaio"] }
+      { sku: "K-SPINE-3POS", name: "3-Position Sliding Spine Kit", spec: "166 mm Shell · 50/76 · 58/68 · 70/56 mm CPU/GPU split", fits: ["k9", "k11", "kaio"] },
+      { sku: "K-GPU-STRUCT", name: "Structural GPU Subframe & Tie-Beam", spec: "Full-length -X I-beam + mid-belt/spine crossmember + TPU GPU cradle (bolted front-to-rear)", fits: ["k7", "k9", "k11", "kaio"] },
+      { sku: "K-TRAY-ITX", name: "ITX Spine Motherboard Tray + Cutout", spec: "158×158×3.6 mm shear-web tray uniting spine rails · 104×98 mm CPU backplate & rear M.2 cutout", fits: ["k7", "k9", "k11", "kaio"] },
+      { sku: "K-FAN-BRK", name: "Removable Top Fan / Rad Mounting Bracket", spec: "Internal rail-bolted ceiling fan/360-rad carrier · keeps outer top panel screw-free", fits: ["k7", "k9", "k11", "kaio", "fw5", "fw7"] }
     ];
 
     const ACCESSORIES_CATALOG = [
@@ -608,8 +703,8 @@
         id: "amd",
         label: "AMD",
         socket: "AM5",
-        moboShort: "ASUS ROG Strix B650E-I",
-        moboBom: "ASUS ROG Strix B650E-I WiFi (170×170 · AM5)",
+        moboShort: "ASUS ROG STRIX X870-I GAMING WIFI",
+        moboBom: "ASUS ROG STRIX X870-I GAMING WIFI (170×170 · AM5)",
         ramBom: "G.Skill Flare X5 64GB DDR5-6000 EXPO (33 mm)",
         cpuByVariant: {
           k7: { bom: "AMD Ryzen 7 9800X3D (AM5 · 120W)", shortPin: "9800X3D", powerDeltaW: 0 },
@@ -676,13 +771,13 @@
         psuShortPin: "SF750",
         realParts: [
           ["CPU", "AMD Ryzen 7 9800X3D (AM5 · 120W)"],
-          ["Motherboard", "ASUS ROG Strix B650E-I WiFi (170×170)"],
+          ["Motherboard", "ASUS ROG STRIX X870-I GAMING WIFI (170×170)"],
           ["CPU Cooler", "Thermalright AXP90-X47 Full Copper (47 mm)"],
           ["Memory", "G.Skill Flare X5 64GB DDR5-6000 (33 mm)"],
           ["Storage", "WD_BLACK SN850X 2TB M.2 2280 NVMe"],
           ["PCIe Riser", "20 cm Double-Reverse PCIe 5.0 x16 (8.3 mm under top fan)"],
           ["GPU", "Gigabyte RTX 5060 Windforce OC (199×116×40 · 145W)"],
-          ["GPU Support", "3D-Printed Bolted Anti-Sag Cradle + TPU Pad"],
+          ["GPU Support", "Structural GPU Subframe & Tie-Beam + TPU Cradle (K-GPU-STRUCT)"],
           ["PSU", "Corsair SF750 Platinum ATX 3.1 (125×63.5×100)"],
           ["Fans", "1× Noctua NF-A12x25 PWM (top exhaust)"],
           ["Front I/O", "Power (Choc) + Reset + LED Mode + USB-C 20Gbps"],
@@ -732,13 +827,13 @@
         psuShortPin: "SF850",
         realParts: [
           ["CPU", "AMD Ryzen 7 9800X3D (AM5 · 120W)"],
-          ["Motherboard", "ASUS ROG Strix B650E-I WiFi (170×170)"],
+          ["Motherboard", "ASUS ROG STRIX X870-I GAMING WIFI (170×170)"],
           ["CPU Cooler", "Thermalright AXP90-X47 Full Copper (47 mm)"],
           ["Memory", "G.Skill Flare X5 64GB DDR5-6000 (33 mm)"],
           ["Storage", "WD_BLACK SN850X 2TB M.2 2280 NVMe"],
           ["PCIe Riser", "20 cm Double-Reverse PCIe 5.0 x16 (8.3 mm under top fans)"],
           ["GPU", "ASUS Prime RTX 5070 Ti OC (304×126×50 · 300W)"],
-          ["GPU Support", "3D-Printed Bolted Anti-Sag Cradle + TPU Pad"],
+          ["GPU Support", "Structural GPU Subframe & Tie-Beam + TPU Cradle (K-GPU-STRUCT)"],
           ["PSU", "Corsair SF850 Platinum ATX 3.1 (125×63.5×100)"],
           ["Fans", "2× Noctua NF-A12x25 PWM (top exhaust)"],
           ["Front I/O", "Power (Choc) + Reset + LED Mode + USB-C 20Gbps"],
@@ -788,13 +883,13 @@
         psuShortPin: "SF850",
         realParts: [
           ["CPU", "AMD Ryzen 7 9800X3D (AM5 · 120W)"],
-          ["Motherboard", "ASUS ROG Strix B650E-I WiFi (170×170)"],
+          ["Motherboard", "ASUS ROG STRIX X870-I GAMING WIFI (170×170)"],
           ["CPU Cooler", "Thermalright AXP90-X47 Full Copper (47 mm)"],
           ["Memory", "G.Skill Flare X5 64GB DDR5-6000 (33 mm)"],
           ["Storage", "2× WD_BLACK SN850X 2TB M.2 2280 NVMe"],
           ["PCIe Riser", "20 cm Double-Reverse PCIe 5.0 x16 (14.3 mm under top fans)"],
           ["GPU", "MSI GeForce RTX 5080 16G GAMING TRIO OC (338×140×50 · 360W)"],
-          ["GPU Support", "3D-Printed Bolted Anti-Sag Cradle + TPU Pad"],
+          ["GPU Support", "Structural GPU Subframe & Tie-Beam + TPU Cradle (K-GPU-STRUCT)"],
           ["PSU", "Corsair SF850 Platinum ATX 3.1 (125×63.5×100)"],
           ["Fans", "3× Noctua NF-A12x25 PWM (top exhaust)"],
           ["Front I/O", "Power (Choc) + Reset + LED Mode + USB-C 20Gbps"],
@@ -845,13 +940,13 @@
         psuShortPin: "SF850",
         realParts: [
           ["CPU", "AMD Ryzen 7 9800X3D (AM5 · 120W)"],
-          ["Motherboard", "ASUS ROG Strix B650E-I WiFi (170×170)"],
+          ["Motherboard", "ASUS ROG STRIX X870-I GAMING WIFI (170×170)"],
           ["CPU Cooler", "Thermalright AXP90-X47 Full Copper (47 mm)"],
           ["Memory", "G.Skill Flare X5 64GB DDR5-6000 (33 mm)"],
           ["Storage", "2× WD_BLACK SN850X 2TB M.2 2280 NVMe"],
           ["PCIe Riser", "20 cm Double-Reverse PCIe 5.0 x16 (8.5 mm under 360 fans)"],
           ["GPU", "AORUS RTX 5080 XTREME WATERFORCE (220×130×40 + 360 Rad)"],
-          ["GPU Support", "3D-Printed Bolted Anti-Sag Cradle + TPU Pad"],
+          ["GPU Support", "Structural GPU Subframe & Tie-Beam + TPU Cradle (K-GPU-STRUCT)"],
           ["PSU", "Corsair SF850 Platinum ATX 3.1 (125×63.5×100)"],
           ["Fans", "3× Noctua NF-A12x25 PWM (top 360 rad)"],
           ["Front I/O", "Power (Choc) + Reset + LED Mode + USB-C 20Gbps"],
@@ -1207,10 +1302,16 @@
       const filters = opts.filters !== undefined
         ? opts.filters
         : (typeof state !== "undefined" ? !!state.layers.filters : true);
+      const gpuStructOn = opts.gpuStruct !== undefined
+        ? !!opts.gpuStruct
+        : (typeof state !== "undefined" ? state.struct.gpuStruct !== false : true);
       const cpuAioOn = !!accessories.cpuAio120 && (v.id === "k9" || v.id === "k11" || v.id === "kaio");
       const rows = (v.realParts || []).map(([role, spec]) => {
         if (cpuAioOn && role === "CPU Cooler") {
           return ["CPU Cooler", "120 mm Slim CPU AIO + NF-A12x15 (K-MOD-AIO120)"];
+        }
+        if (!gpuStructOn && role === "GPU Support") {
+          return ["GPU Support", "Standalone Anti-Sag Pedestal + TPU Pad (Unlinked)"];
         }
         if (!filters && role === "Dust Filters") {
           return ["Dust Filters", "Removed (Open Mesh · +15% CFM)"];
@@ -1290,10 +1391,10 @@
             id: "structure",
             label: "Shifted ITX Tray & 120mm Duct",
             layer: "structure",
-            parts: ["tray_fw_itx (10 mm M.2 clearance)", "duct_120_intake (12 mm shroud)", "rigid_brace_fw", "pwr_btn_holder"],
+            parts: ["tray_fw_itx (10 mm M.2 clearance)", "fan_mount_bracket (K-FAN-BRK)", "duct_120_intake (12 mm shroud)", "rigid_brace_fw", "pwr_btn_holder"],
             orientation: "Printed flat on XY; 10 mm integral standoffs lift the standard upright PCB off the +X wall while keeping an oversized rear M.2 service cutout.",
-            dfam: "Shifting the ITX tray to +X opens 98–102 mm on -X for Framework's bonded 49 mm heatsink + 25 mm fan + snap-in duct_120_intake so hot exhaust cannot recirculate.",
-            fasteners: "4× M3×6 CSK + printed washers (ITX), 4× M3×12 (duct)"
+            dfam: "Shifting the ITX tray to +X opens 98–102 mm on -X for Framework's bonded 49 mm heatsink + 25 mm fan + snap-in duct_120_intake; removable rail-bolted fan_mount_bracket (K-FAN-BRK) carries the top 80 mm exhaust fans under the top panel.",
+            fasteners: "4× M3×6 CSK + printed washers (ITX), 4× M3×12 (duct), 4× M3×8 (K-FAN-BRK)"
           },
           {
             id: "hardware",
@@ -1321,6 +1422,15 @@
             orientation: "Soldered flush into rails, tray standoffs, and rear bezel.",
             dfam: "Allows repeated tool-friendly opening for rear M.2 SSD swaps and Expansion Card changes.",
             fasteners: `${v.inserts} brass heat-set inserts`
+          },
+          {
+            id: "fasteners",
+            label: "Screws & Mounting Fasteners",
+            layer: "fasteners",
+            parts: ["M3×6 / M3×8 CSK (panels, endplates, bridge, feet)", "M3×6 pan-head (ITX board, tray, duct)", "#6-32 / M3×8 (PSU, K-FAN-BRK & top 80 mm fans)"],
+            orientation: "All screws align strictly along X, Y, or Z axes into heat-set M3 brass inserts or PSU/fan UNC bosses for straight driver access.",
+            dfam: "Front fascia and side skins stay 100% screw-free (front panel blind-mounts from inside via recessed M3 inserts; side panels use K-LATCH-QT), and top 80 mm exhaust fans bolt into internal fan_mount_bracket (K-FAN-BRK) beneath the outer top panel.",
+            fasteners: "M3×6 / M3×8 / M3×12 CSK steel + black-oxide M3 & #6-32 hardware screws"
           },
           {
             id: "accents",
@@ -1407,13 +1517,13 @@
             label: "L-Baffle, Spine, Front I/O & LEDs",
             layer: "structure",
             parts: isAio
-              ? ["psu_vent_baffle (L-dam)", "psu_deck_front (perf)", "front_io_bracket + led_ctrl_mount", "gpu_sag_bracket + gpu_sag_pad", "bracket_main/sec + rigid_brace"]
-              : ["psu_vent_baffle (L-dam)", "psu_deck_front (perf)", "front_io_bracket + led_ctrl_mount", "gpu_sag_bracket + gpu_sag_pad", "bracket_main / secondary", "rigid_brace"],
-            orientation: "Stepped L-arm spine brackets, chamfered L-step rigid_brace, baffle decks, Front I/O carrier, snap-in LED hub cradle, and anti-sag cradle print flat on PEI with zero supports.",
+              ? ["psu_vent_baffle (L-dam)", "psu_deck_front (perf)", "front_io_bracket + led_ctrl_mount", "gpu_struct_bracket (K-GPU-STRUCT) + gpu_sag_pad", "tray_itx_spine (104×98 mm cutout)", "fan_mount_bracket (K-FAN-BRK)", "bracket_main/sec + rigid_brace"]
+              : ["psu_vent_baffle (L-dam)", "psu_deck_front (perf)", "front_io_bracket + led_ctrl_mount", "gpu_struct_bracket (K-GPU-STRUCT) + gpu_sag_pad", "tray_itx_spine (104×98 mm cutout)", "fan_mount_bracket (K-FAN-BRK)", "bracket_main / secondary", "rigid_brace"],
+            orientation: "Stepped L-arm spine brackets, framed ITX motherboard spine tray (104×98 mm CPU backplate & rear M.2 cutout), removable internal fan_mount_bracket, chamfered rigid_brace, full-length -X structural GPU tie-beam, baffle decks, Front I/O carrier, and LED hub cradle print flat on PEI with zero supports.",
             dfam: isAio
-              ? "Stepped L-arm spine brackets, rigid_brace, perforated psu_deck_front, bolted Front I/O retention bracket, snap-in 6-ch LED controller cradle in the lower plenum, and TPU anti-sag cradle."
-              : "Stepped L-arm spine brackets with protruding standoff bosses, chamfered rigid_brace, L-baffle dam, bolted Front I/O bracket, snap-in 6-ch LED controller cradle in the lower plenum, and GPU anti-sag cradle.",
-            fasteners: "4× M3×8 CSK (anti-sag), 9+5× M3 inserts (spine brackets), 2× M3 axial bolts (brace)"
+              ? "Stepped L-arm spine brackets united by tray_itx_spine (104×98 mm backplate/M.2 cutout + 4 integral standoffs), rigid_brace, internal rail-bolted fan_mount_bracket (K-FAN-BRK) carrying the 360 rad below the outer top panel, perforated psu_deck_front, Front I/O bracket, LED hub cradle, and K-GPU-STRUCT tie-beam."
+              : "Stepped L-arm spine brackets united by tray_itx_spine (104×98 mm backplate/M.2 cutout + 4 integral standoffs), chamfered rigid_brace, internal rail-bolted fan_mount_bracket (K-FAN-BRK) carrying top 120 mm fans below the outer top panel, L-baffle dam, Front I/O bracket, LED hub cradle, and K-GPU-STRUCT subframe.",
+            fasteners: "6× M3×8 CSK (K-GPU-STRUCT), 4–6× M3×8 (K-FAN-BRK), 9+5× M3 inserts (spine tray & brackets), 2× M3 axial bolts (brace)"
           },
           {
             id: "hardware",
@@ -1443,6 +1553,15 @@
             orientation: "Soldered flush (or recessed 1 mm on opposite-side bracket holes per part-prep); coin-pressed on front panel.",
             dfam: "Exact part-prep locations: rail ears/pads, main & secondary spine L-arms + standoffs, above-GPU rear panel (top GPU lock), vertical rear splice blocks, gpu_lock, front split pockets, and rigid_brace front face.",
             fasteners: `${v.inserts} brass heat-set inserts`
+          },
+          {
+            id: "fasteners",
+            label: "Screws & Mounting Fasteners",
+            layer: "fasteners",
+            parts: ["M3×6 / M3×8 CSK (panels, endplates, bridge, Front I/O, feet)", "M3×6 / M3×8 (spine tray, K-GPU-STRUCT, K-FAN-BRK, gpu_lock)", "Black-oxide M3 (ITX board) & #6-32 / rad screws (PSU & top fans)"],
+            orientation: "Every screw drives along a clean X/Y/Z assembly axis into M3 heat-set inserts, motherboard standoffs, fan_mount_bracket, or PSU/fan/rad bosses.",
+            dfam: "Front fascia and side skins stay 100% screw-free (front panel blind-mounts from inside via recessed M3 inserts; side panels use K-LATCH-QT), and top 120 mm fans / 360 rad bolt into internal fan_mount_bracket (K-FAN-BRK) beneath the outer top panel.",
+            fasteners: "Stainless M3×6 / M3×8 CSK + black-oxide M3, #6-32 PSU & fan/radiator screws"
           },
           {
             id: "accents",
@@ -1475,6 +1594,7 @@
       { key: "hardware", label: "PC Hardware" },
       { key: "wiring", label: "PSU Wiring" },
       { key: "inserts", label: "Brass Inserts" },
+      { key: "fasteners", label: "Screws & Bolts" },
       { key: "accents", label: "Feet & Accents" },
       { key: "filters", label: "Dust Filters" }
     ];
@@ -1592,7 +1712,8 @@
       struct: {
         material: "petg_cf",
         loadCase: "desktop",
-        tieRod: true
+        tieRod: true,
+        gpuStruct: true
       },
       layers: {
         panels: true,
@@ -1603,6 +1724,7 @@
         hardware: true,
         wiring: true,
         inserts: true,
+        fasteners: true,
         accents: true,
         filters: true
       },
@@ -1617,6 +1739,16 @@
         midTruss: false,
         cpuAio120: false,
         frontScreen: false
+      },
+      assembly: {
+        active: false,
+        step: 1,
+        progress: 1.0,
+        playing: false,
+        holdTimer: 0,
+        holdSec: 1.6,
+        autoCam: true,
+        highlightCurrent: true
       },
       cam: {
         yaw: -0.72,
@@ -2176,8 +2308,24 @@
       LED_GLOW: [0.16, 0.88, 0.98],
       CABLE_USBC: [0.22, 0.52, 0.72],
       FILTER_FRAME: [0.22, 0.25, 0.29],
-      FILTER_MESH: [0.15, 0.18, 0.22]
+      FILTER_MESH: [0.15, 0.18, 0.22],
+      SCREW_STEEL: [0.80, 0.83, 0.88],
+      SCREW_BLACK: [0.24, 0.27, 0.32]
     };
+
+    function addScrew(mb, center2D, headSurface, dir, axis, spec = {}) {
+      const headR = spec.headR || 2.75;
+      const headH = spec.headH || 1.35;
+      const shankR = spec.shankR || 1.45;
+      const len = spec.len || 7.5;
+      const proud = spec.proud !== undefined ? spec.proud : 0.35;
+      const headOuter = headSurface - dir * proud;
+      const headInner = headOuter + dir * headH;
+      const shankEnd = headSurface + dir * len;
+      mb.addAnnularRing(center2D, headR * 0.42, headR, headOuter, headInner, axis, 8, false);
+      mb.addCylinder(center2D, headR * 0.46, headInner - dir * 0.45, headInner + dir * 0.15, axis, 6, true);
+      mb.addCylinder(center2D, shankR, headInner, shankEnd, axis, 6, true);
+    }
 
     function getFanMountSpec(size) {
       if (size >= 115) return { pitch: 105.0, holeR: 2.20, boreR: 55.5, shroudR: 59.6, earInner: 41.0, padInner: 45.0, chamfer: 3.2 };
@@ -3282,6 +3430,31 @@
         }
       });
       makePart({
+        id: "tray_itx_spine", layer: "structure", group: "structure", color: PALETTE.STRUCT, explodeVec: [12, 0, -10],
+        build: (mb) => {
+          // Full-perimeter 157.5×158×3.6 mm Mini-ITX shear-web tray uniting bracket_main & bracket_secondary
+          // with a 104×98 mm CPU backplate, rear M.2 2280 & GPU flow-through cutout
+          const z0 = -hz + 4.5;
+          const trayX = 4.0 + spineX;
+          const trayCy = my + 1.0;
+          const trayH = 158.0;
+          const zTray0 = z0 + 6.0;
+          const zTray1 = z0 + 163.5;
+          const trayL = zTray1 - zTray0;
+          const trayCz = (zTray0 + zTray1) / 2;
+          mb.addFrame2D(trayX, trayCy, trayCz, trayL, trayH, -1.25, -4.0, 104.0, 98.0, 3.6, "x", false);
+          // Raised -X stiffening rim framing the 104×98 mm cutout
+          mb.addFrame2D(trayX - 2.3, trayCy - 4.0, trayCz - 1.25, 112.0, 106.0, 0, 0, 104.0, 98.0, 1.4, "x", true);
+          // 4× integral Mini-ITX standoff bosses meeting rear of hw_mobo PCB (9.3 + spineX)
+          const bmY = my - 74.0, bsY = my + 76.0;
+          [bmY, bsY].forEach((sy) => {
+            [z0 + 12.0, z0 + 155.5].forEach((sz) => {
+              mb.addCylinder([sy, sz], 3.8, trayX + 1.8, 9.2 + spineX, "x", 10, true);
+            });
+          });
+        }
+      });
+      makePart({
         id: "rigid_brace", layer: "structure", group: "structure", color: PALETTE.BRACE, explodeVec: [0, 0, 26],
         build: (mb) => {
           const brY = my + 74.0;
@@ -3369,12 +3542,76 @@
       const gYBot = gY - gH / 2, gYTop = gY + gH / 2;
       const gZMin = gzReal - gLen / 2, gZMax = gzReal + gLen / 2;
 
-      // Bolted GPU Anti-Sag Support Cradle & TPU Cushion Pad on psu_deck_front (all ITX variants)
+      // Bolted GPU Anti-Sag Support Cradle & Integrated Structural GPU Subframe (K-GPU-STRUCT)
       const zSag = Math.min(gZMax - 14.0, zFrontDeck1 - 14.0);
       const sagBaseY = deckY + 1.9;
       const sagCradleTopY = gYBot - 2.3;
       const sagPillarH = sagCradleTopY - (sagBaseY + 4.0) - 3.0;
       const gussetH = Math.max(2.0, Math.min(6.0, sagPillarH - 0.2));
+      const zRearInner = -hz + 4.5;
+      const zFrontInner = zFrontFace - 2.3;
+      const beamBotY = sagBaseY;
+      const beamH = 7.6;
+      const beamTopY = beamBotY + beamH;
+      const beamCy = beamBotY + beamH / 2;
+      const xRailInner = -(hx - wallT - 7.0);
+      const xSpineRight = spineX + 2.5;
+      const gpuSpineY = my - 74.0;
+      makePart({
+        id: "gpu_struct_bracket", layer: "structure", group: "structure", color: PALETTE.BRACE, explodeVec: [-24, -14, 14],
+        build: (mb) => {
+          // 1. Full-length -X longitudinal structural I-beam connecting rear & front endplates
+          const beamLen = zFrontInner - zRearInner;
+          const beamCz = (zRearInner + zFrontInner) / 2;
+          mb.addBox(gX, beamBotY + 1.4, beamCz, 14.0, 2.8, beamLen, false);
+          mb.addBox(gX, beamCy, beamCz, 6.0, beamH, beamLen, false);
+          mb.addBox(gX, beamTopY - 1.1, beamCz, 10.0, 2.2, beamLen, false);
+
+          // 2. Front & rear endplate bolted structural tie-flanges
+          mb.addBox(gX, beamBotY + 5.5, zRearInner + 2.0, 28.0, 11.0, 4.0, false);
+          mb.addBox(gX, beamBotY + 5.5, zFrontInner - 2.0, 28.0, 11.0, 4.0, false);
+
+          // 3. Primary transverse crossmember at Z = zSag locking -X mid-belt rail <-> GPU beam <-> central spine
+          const crossW = xSpineRight - xRailInner;
+          const crossCx = (xRailInner + xSpineRight) / 2;
+          mb.addBox(crossCx, beamCy, zSag, crossW, beamH, 16.0, false);
+          mb.addBox(xRailInner - 1.75, splitY + 2.0, zSag, 3.5, 11.0, 22.0, false);
+          const spineRise = Math.max(2.0, gpuSpineY - beamTopY);
+          mb.addBox(xSpineRight, beamTopY + spineRise / 2, zSag, 8.0, spineRise, 16.0, false);
+
+          // 4. Secondary rear transverse stiffener rib across -X rail & PSU baffle (K9 / K11 / K-AIO)
+          if (L >= 318) {
+            const zRearCross = -hz + 74.0;
+            const rearCrossW = (gX + 7.0) - xRailInner;
+            const rearCrossCx = (xRailInner + gX + 7.0) / 2;
+            mb.addBox(rearCrossCx, beamCy, zRearCross, rearCrossW, beamH, 12.0, false);
+            mb.addBox(xRailInner - 1.75, splitY + 2.0, zRearCross, 3.5, 11.0, 18.0, false);
+          }
+
+          // 5. Integrated GPU cradle pillar, gusset & side retention lips atop structural beam
+          const cradleTopThick = 2.6;
+          const cradlePillarH = Math.max(0.8, sagCradleTopY - beamTopY - cradleTopThick);
+          mb.addBox(gX, beamTopY + cradlePillarH / 2, zSag, 12.0, cradlePillarH, 16.0, false);
+          if (cradlePillarH > 2.2) {
+            const gussH = Math.min(4.5, cradlePillarH - 0.6);
+            mb.addBox(gX, beamTopY + gussH / 2, zSag, 24.0, gussH, 8.0, false);
+          }
+          const saddleW = Math.min(34, gT - 2);
+          mb.addBox(gX, sagCradleTopY - cradleTopThick / 2, zSag, saddleW, cradleTopThick, 22.0, false);
+          [-1, 1].forEach((sx) => {
+            mb.addBox(gX + sx * (saddleW / 2 - 1.0), sagCradleTopY + 1.1, zSag, 2.0, 2.2, 16.0, true);
+          });
+        }
+      });
+      makePart({
+        id: "gpu_struct_rebar", layer: "structure", group: "structure", color: PALETTE.ALUM, explodeVec: [-24, -14, 34],
+        build: (mb) => {
+          [-9.0, 9.0].forEach((dx) => {
+            mb.addCylinder([gX + dx, beamCy], 1.5, zFrontInner - 32.0, zFrontInner, "z", 8, true);
+            mb.addCylinder([gX + dx, beamCy], 1.5, zRearInner, zRearInner + 20.0, "z", 8, true);
+          });
+        }
+      });
       makePart({
         id: "gpu_sag_bracket", layer: "structure", group: "structure", color: PALETTE.BRACE, explodeVec: [-24, -14, 14],
         build: (mb) => {
@@ -3493,7 +3730,7 @@
           const rz = -hz + 74;
           const xMobo = 20.2 + spineX;
           const gPcbX = gXBack - 4.5;
-          // Motherboard-side 90-deg PCIe x16 male header (+X side, clear of B650E-I slot & M.2 heatsink)
+          // Motherboard-side 90-deg PCIe x16 male header (+X side, clear of X870-I slot & M.2 heatsink)
           mb.addBox(xMobo, my + 71.5, rz, 4.4, 14.0, 88.0, false);
           mb.addBox(xMobo, my + 79.4, rz, 3.4, 1.8, 84.0, true);
           // GPU-side female PCIe x16 riser socket + retention latch + flat-flex PCB flange under gYBot
@@ -3897,23 +4134,59 @@
         }
       });
 
+      // Internal removable Top Fan / Radiator Mounting Bracket (K-FAN-BRK) beneath outer top panel
+      const fanBrkBotY = isAio ? radTopY : (hy - wallT - 2.0);
+      const fanBrkT = isAio ? 1.6 : 1.4;
+      const fanBrkTopY = fanBrkBotY + fanBrkT;
+      const fanBrkCy = fanBrkBotY + fanBrkT / 2;
+      const fanBrkW = W - 18.0;
+      const fanBrkZ0 = Math.max(zRearStart + 4.0, topZs[0] - 62.0);
+      const fanBrkZ1 = Math.min(zFrontEnd - 4.0, topZs[topZs.length - 1] + 62.0);
+      const fanBrkL = fanBrkZ1 - fanBrkZ0;
+      const fanBrkCz = (fanBrkZ0 + fanBrkZ1) / 2;
+      const fanBrkRailZs = topZs.length >= 2 ? [fanBrkZ0 + 8.0, 0, fanBrkZ1 - 8.0] : [fanBrkZ0 + 8.0, fanBrkZ1 - 8.0];
+      makePart({
+        id: "fan_mount_bracket", layer: "structure", group: "structure", color: PALETTE.BRACE,
+        explodeVec: isAio ? [0, 69, 0] : [0, 58, 0],
+        build: (mb) => {
+          mb.addFrame2D(0, fanBrkCy, fanBrkCz, fanBrkW, fanBrkL, 0, 0, 108.0, fanBrkL - 16.0, fanBrkT, "y", false);
+          for (let i = 0; i < topZs.length - 1; i++) {
+            const zm = (topZs[i] + topZs[i + 1]) / 2;
+            mb.addBox(0, fanBrkCy, zm, 108.0, fanBrkT, 6.0, false);
+          }
+          topZs.forEach((fz) => {
+            [-1, 1].forEach((sx) => {
+              [-1, 1].forEach((sz) => {
+                mb.addBox(sx * 52.5, fanBrkCy, fz + sz * 52.5, 11.0, fanBrkT, 11.0, true);
+              });
+            });
+          });
+          [-1, 1].forEach((sx) => {
+            fanBrkRailZs.forEach((rz) => {
+              mb.addBox(sx * (hx - 10.5), fanBrkBotY - 1.2, rz, 6.0, 2.4, 12.0, false);
+            });
+          });
+        }
+      });
+
+      const railZPts = [zFrontSplit + 9, zFrontEnd - 9];
+      if (v.id === "k7") {
+        railZPts.push(zRearStart + 8, zRearStart + 36, zRearStart + 64, zRearStart + 92);
+      } else {
+        railZPts.push(zRearStart + 8, zRearStart + 28, zRearStart + 48, zMidSplit - 9);
+        if (v.midRailLen > 150) {
+          const zMidHalf = (zMidSplit + zFrontSplit) / 2;
+          railZPts.push(zMidSplit + 9, zMidHalf - 9, zMidHalf + 9, zFrontSplit - 9);
+        } else if (v.midRailLen > 0) {
+          railZPts.push(zMidSplit + 9, zMidSplit + 24, zFrontSplit - 24, zFrontSplit - 9);
+        }
+      }
+
       makePart({
         id: "brass_inserts", layer: "inserts", group: "inserts", color: PALETTE.BRASS, edgeColor: [0.35, 0.25, 0.05],
         explodeVec: [0, 0, 0],
         build: (mb) => {
           // Exact part-prep heat-set insert positions across corner rails, brackets, endplates, gpu_lock, and rigid_brace
-          const railZPts = [zFrontSplit + 9, zFrontEnd - 9];
-          if (v.id === "k7") {
-            railZPts.push(zRearStart + 8, zRearStart + 36, zRearStart + 64, zRearStart + 92);
-          } else {
-            railZPts.push(zRearStart + 8, zRearStart + 28, zRearStart + 48, zMidSplit - 9);
-            if (v.midRailLen > 150) {
-              const zMidHalf = (zMidSplit + zFrontSplit) / 2;
-              railZPts.push(zMidSplit + 9, zMidHalf - 9, zMidHalf + 9, zFrontSplit - 9);
-            } else if (v.midRailLen > 0) {
-              railZPts.push(zMidSplit + 9, zMidSplit + 24, zFrontSplit - 24, zFrontSplit - 9);
-            }
-          }
           for (let c = 0; c < corners.length; c++) {
             const [xs, ys] = corners[c];
             for (let k = 0; k < railZPts.length; k++) {
@@ -3935,6 +4208,12 @@
             mb.addCylinder([bsY, iz], 2.3, 5.2 + spineX, 9.0 + spineX, "x", 8, true);
           });
           [z0 + 22.0, z0 + 142.0].forEach((iz) => mb.addCylinder([bmY, iz], 2.3, -4.1 + spineX, -0.3 + spineX, "x", 8, true));
+          // tray_itx_spine mid-post M3 inserts
+          [my - 36.0, my + 36.0].forEach((iy) => {
+            [z0 + 16.0, z0 + 153.5].forEach((iz) => {
+              mb.addCylinder([iy, iz], 2.3, 2.2 + spineX, 5.8 + spineX, "x", 8, true);
+            });
+          });
           // Rear panel (2 above GPU cutout), rear splice joints (2 per block), & top gpu_lock (2 clamp overhang)
           [-1, 1].forEach((s) => {
             mb.addCylinder([glX + s * (glHalfW - 6.0), 96.0 + yShift], 2.3, zRearFace - 1.8, zRearFace + 2.1, "z", 8, true);
@@ -3952,6 +4231,172 @@
           });
           const brY = my + 74.0;
           [brY - 6.0, brY + 6.0].forEach((iy) => mb.addCylinder([2.5 + spineX, iy], 2.3, zFrontFace - 6.3, zFrontFace - 2.5, "z", 8, true));
+          // K-GPU-STRUCT front/rear endplate tie-flange & -X mid-belt clamp M3 inserts
+          [-9.0, 9.0].forEach((dx) => {
+            mb.addCylinder([gX + dx, sagBaseY + 5.5], 2.3, zFrontFace - 4.5, zFrontFace - 0.5, "z", 8, true);
+            mb.addCylinder([gX + dx, sagBaseY + 5.5], 2.3, zRearFace + 0.5, zRearFace + 4.5, "z", 8, true);
+          });
+          [zSag - 6.0, zSag + 6.0].forEach((iz) => {
+            mb.addCylinder([splitY, iz], 2.3, -(hx - wallT - 7.2), -(hx - wallT - 3.2), "x", 8, true);
+          });
+        }
+      });
+
+      const screwSteelEdge = [0.22, 0.26, 0.32];
+      const screwBlackEdge = [0.56, 0.60, 0.66];
+      makePart({
+        id: "screws_panels_tb_top", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdge,
+        explodeVec: [0, 82, 0],
+        build: (mb) => {
+          [-1, 1].forEach((xs) => {
+            railZPts.forEach((rz) => addScrew(mb, [xs * (hx - 9.5), rz], hy, -1, "y", { len: 7.2 }));
+          });
+        }
+      });
+      makePart({
+        id: "screws_panels_tb_bot", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdge,
+        explodeVec: [0, -82, 0],
+        build: (mb) => {
+          [-1, 1].forEach((xs) => {
+            railZPts.forEach((rz) => addScrew(mb, [xs * (hx - 9.5), rz], -hy, 1, "y", { len: 7.2 }));
+          });
+        }
+      });
+      makePart({
+        id: "screws_front", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdge,
+        explodeVec: [0, 0, 42],
+        build: (mb) => {
+          corners.forEach(([xs, ys]) => addScrew(mb, [xs * (hx - 9.5), ys * (hy - 9.5)], zFrontEnd - 6.0, 1, "z", { len: 8.0, proud: 0.9 }));
+          [-40, 0, 40].forEach((bx) => {
+            [splitY + 6.5, splitY - 6.0].forEach((by) => addScrew(mb, [bx, by], zFrontFace - 6.25, 1, "z", { len: 5.8, proud: 0.9 }));
+          });
+          [-48, 48].forEach((dx) => {
+            [-5.5, 5.5].forEach((dy) => addScrew(mb, [dx, btnY + dy], zFrontFace - 13.8, 1, "z", { len: 12.0, proud: 0.9 }));
+          });
+          const brY = my + 74.0;
+          [brY - 6.0, brY + 6.0].forEach((iy) => addScrew(mb, [2.5 + spineX, iy], zFrontFace - 10.0, 1, "z", { len: 8.0, proud: 0.9 }));
+        }
+      });
+      makePart({
+        id: "screws_rear", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdge,
+        explodeVec: [0, 0, -96],
+        build: (mb) => {
+          corners.forEach(([xs, ys]) => addScrew(mb, [xs * (hx - 9.5), ys * (hy - 9.5)], -hz, 1, "z", { len: 9.0 }));
+          [-1, 1].forEach((s) => {
+            addScrew(mb, [s * (hx - 4.5), splitY - 7.0], -hz, 1, "z", { len: 8.5 });
+            addScrew(mb, [s * (hx - 4.5), splitY + 7.0], -hz, 1, "z", { len: 8.5 });
+            addScrew(mb, [glX + s * (glHalfW - 6.0), 96.0 + yShift], zRearFace - 7.45, 1, "z", { len: 9.5, proud: 0.5 });
+            addScrew(mb, [glX + s * (glHalfW - 8.0), zRearFace - 9.0], 93.0 + yShift, -1, "y", { len: 10.0, proud: 0.9 });
+          });
+          const bmY = my - 74.0, bsY = my + 76.0;
+          [bmY - 2.8, bmY + 2.8, bsY - 2.6, bsY + 2.6].forEach((iy) => {
+            addScrew(mb, [earInsX, iy], -hz, 1, "z", { len: 8.5 });
+          });
+        }
+      });
+      makePart({
+        id: "screws_psu_rear", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_BLACK, edgeColor: screwBlackEdge,
+        explodeVec: [0, -14, -92],
+        build: (mb) => {
+          const psuPts = v.useAtx
+            ? [[-68.5, (botFrontCy - 1) - 26], [68.5, (botFrontCy - 1) - 26], [-68.5, (botFrontCy - 1) + 26], [68.5, (botFrontCy - 1) + 26]]
+            : [[-54.0, (botFrontCy - 1) - 16], [54.0, (botFrontCy - 1) - 16], [-54.0, (botFrontCy - 1) + 16], [54.0, (botFrontCy - 1) + 16]];
+          psuPts.forEach(([px, py]) => addScrew(mb, [px, py], -hz, 1, "z", { headR: 3.1, shankR: 1.7, len: 8.5 }));
+        }
+      });
+      makePart({
+        id: "screws_mobo", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_BLACK, edgeColor: screwBlackEdge,
+        explodeVec: [52, 6, 0],
+        build: (mb) => {
+          [my - 74.0, my + 76.0].forEach((sy) => {
+            [-hz + 16.5, -hz + 160.0].forEach((sz) => {
+              addScrew(mb, [sy, sz], 11.7 + spineX, -1, "x", { headR: 2.9, proud: 1.5, len: 6.5 });
+            });
+          });
+        }
+      });
+      makePart({
+        id: "screws_spine", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdge,
+        explodeVec: [16, 0, -10],
+        build: (mb) => {
+          [my - 36.0, my + 36.0].forEach((iy) => {
+            [-hz + 20.5, -hz + 158.0].forEach((iz) => {
+              addScrew(mb, [iy, iz], 5.8 + spineX, -1, "x", { len: 5.5, proud: 0.8 });
+            });
+          });
+          const bmY = my - 74.0;
+          [-hz + 26.5, -hz + 146.5].forEach((iz) => {
+            addScrew(mb, [bmY, iz], -4.2 + spineX, 1, "x", { len: 6.5, proud: 0.8 });
+          });
+          const brY = my + 74.0, zEar = -hz + 175.0;
+          [brY + 5.5, brY - 2.5].forEach((iy) => {
+            addScrew(mb, [iy, zEar], -2.5 + spineX, 1, "x", { len: 6.0, proud: 0.8 });
+          });
+        }
+      });
+      makePart({
+        id: "screws_gpu_struct", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdge,
+        explodeVec: [-28, -14, 14],
+        build: (mb) => {
+          [-9.0, 9.0].forEach((dx) => {
+            addScrew(mb, [gX + dx, sagBaseY + 5.5], zFrontInner - 4.0, 1, "z", { len: 6.0, proud: 0.8 });
+            addScrew(mb, [gX + dx, sagBaseY + 5.5], -hz, 1, "z", { len: 10.5 });
+          });
+          [zSag - 6.0, zSag + 6.0].forEach((iz) => {
+            addScrew(mb, [splitY, iz], xRailInner, -1, "x", { len: 6.5, proud: 0.9 });
+          });
+          if (L >= 318) {
+            const zRearCross = -hz + 74.0;
+            [zRearCross - 5.0, zRearCross + 5.0].forEach((iz) => {
+              addScrew(mb, [splitY, iz], xRailInner, -1, "x", { len: 6.5, proud: 0.9 });
+            });
+          }
+          [zSag - 4.5, zSag + 4.5].forEach((iz) => {
+            addScrew(mb, [xSpineRight, iz], deckY - 1.8, 1, "y", { len: 11.5, proud: 0.8 });
+          });
+        }
+      });
+      makePart({
+        id: "screws_gpu_sag", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdge,
+        explodeVec: [-24, -24, 14],
+        build: (mb) => {
+          [-8.0, 8.0].forEach((dx) => addScrew(mb, [gX + dx, zSag], deckY - 1.8, 1, "y", { len: 8.0, proud: 0.8 }));
+        }
+      });
+      makePart({
+        id: "screws_fans_rad", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_BLACK, edgeColor: screwBlackEdge,
+        explodeVec: isAio ? [0, 72, 0] : [0, 61, 0],
+        build: (mb) => {
+          topZs.forEach((fz) => {
+            [-1, 1].forEach((sx) => {
+              [-1, 1].forEach((sz) => {
+                const pt = [sx * 52.5, fz + sz * 52.5];
+                addScrew(mb, pt, fanBrkTopY, -1, "y", { headR: 3.0, shankR: 1.7, len: isAio ? 6.5 : 8.0, proud: 0.4 });
+                if (isAio) {
+                  addScrew(mb, pt, fyTop - fanThickTop / 2, 1, "y", { headR: 2.9, shankR: 1.7, len: fanThickTop + 5.0, proud: 1.1 });
+                }
+              });
+            });
+          });
+        }
+      });
+      makePart({
+        id: "screws_fan_bracket", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdge,
+        explodeVec: isAio ? [0, 71, 0] : [0, 60, 0],
+        build: (mb) => {
+          [-1, 1].forEach((sx) => {
+            fanBrkRailZs.forEach((rz) => addScrew(mb, [sx * (hx - 10.5), rz], fanBrkTopY, -1, "y", { len: 7.5, proud: 0.4 }));
+          });
+        }
+      });
+      makePart({
+        id: "screws_feet", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdge,
+        explodeVec: [0, -78, 0],
+        build: (mb) => {
+          const fx = hx - 20, fzOff = hz - 22;
+          [[-fx, fzOff], [fx, fzOff], [-fx, -fzOff], [fx, -fzOff]].forEach(([x, z]) => {
+            addScrew(mb, [x, z], -hy - 5.4, 1, "y", { len: 9.5, proud: 0.4 });
+          });
         }
       });
 
@@ -4393,11 +4838,11 @@
           build: (mb) => addFanHubLed(mb, f.c, 80, f.thick, "y")
         });
       });
+      const fwTopZs = isFw5 ? [-44, 44] : [zFrontEnd - 41.5];
+      const fwCx = isFw5 ? -13 : 0;
       makePart({
         id: "hw_fan_mounts", layer: "hardware", group: "hardware", color: PALETTE.CABLE_PLUG, explodeVec: [0, 54, 0],
         build: (mb) => {
-          const fwTopZs = isFw5 ? [-44, 44] : [zFrontEnd - 41.5];
-          const fwCx = isFw5 ? -13 : 0;
           fwTopZs.forEach((fz) => {
             [-1, 1].forEach((sx) => {
               [-1, 1].forEach((sz) => {
@@ -4408,18 +4853,167 @@
         }
       });
 
-      // 6. Brass Inserts
+      // Internal removable Top Fan Mounting Bracket (K-FAN-BRK) beneath outer top panel
+      const fanBrkBotY = hy - wallT - 2.0;
+      const fanBrkT = 1.4;
+      const fanBrkTopY = fanBrkBotY + fanBrkT;
+      const fanBrkCy = fanBrkBotY + fanBrkT / 2;
+      const fanBrkW = W - 14.0;
+      const fanBrkZ0 = isFw5 ? -88.0 : 19.0;
+      const fanBrkZ1 = isFw5 ? 88.0 : (zFrontEnd - 2.5);
+      const fanBrkL = fanBrkZ1 - fanBrkZ0;
+      const fanBrkCz = (fanBrkZ0 + fanBrkZ1) / 2;
+      const fanBrkRailZs = [fanBrkZ0 + 8.0, fanBrkZ1 - 8.0];
+      makePart({
+        id: "fan_mount_bracket", layer: "structure", group: "structure", color: PALETTE.BRACE,
+        explodeVec: [0, 54, 0],
+        build: (mb) => {
+          mb.addFrame2D(0, fanBrkCy, fanBrkCz, fanBrkW, fanBrkL, fwCx, 0, 72.0, fanBrkL - 14.0, fanBrkT, "y", false);
+          if (isFw5) {
+            mb.addBox(fwCx, fanBrkCy, 0, 72.0, fanBrkT, 6.0, false);
+          }
+          fwTopZs.forEach((fz) => {
+            [-1, 1].forEach((sx) => {
+              [-1, 1].forEach((sz) => {
+                mb.addBox(fwCx + sx * 35.75, fanBrkCy, fz + sz * 35.75, 10.0, fanBrkT, 10.0, true);
+              });
+            });
+          });
+          [-1, 1].forEach((sx) => {
+            fanBrkRailZs.forEach((rz) => {
+              mb.addBox(sx * (hx - 10.0), fanBrkBotY - 1.2, rz, 6.0, 2.4, 12.0, false);
+            });
+          });
+        }
+      });
+
+      // 6. Brass Inserts & All Mounting Fasteners
+      const zPts = [zRearStart + 10, zRearStart + 44, zFrontEnd - 44, zFrontEnd - 10];
       makePart({
         id: "brass_inserts", layer: "inserts", group: "inserts", color: PALETTE.BRASS, edgeColor: [0.35, 0.25, 0.05],
         explodeVec: [0, 0, 0],
         build: (mb) => {
-          const zPts = [zRearStart + 10, zRearStart + 44, zFrontEnd - 44, zFrontEnd - 10];
           for (let c = 0; c < corners.length; c++) {
             const [xs, ys] = corners[c];
             for (let k = 0; k < zPts.length; k++) {
               mb.addCylinder([xs * (hx - 5.5), zPts[k]], 2.5, ys * (hy - 5.0), ys * (hy - 1.2), "y", 8, true);
             }
           }
+        }
+      });
+
+      const screwSteelEdgeFw = [0.22, 0.26, 0.32];
+      const screwBlackEdgeFw = [0.56, 0.60, 0.66];
+      makePart({
+        id: "screws_panels_tb_top", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdgeFw,
+        explodeVec: [0, 78, 0],
+        build: (mb) => {
+          [-1, 1].forEach((xs) => {
+            zPts.forEach((rz) => addScrew(mb, [xs * (hx - 5.5), rz], hy, -1, "y", { len: 7.2 }));
+          });
+        }
+      });
+      makePart({
+        id: "screws_panels_tb_bot", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdgeFw,
+        explodeVec: [0, -78, 0],
+        build: (mb) => {
+          [-1, 1].forEach((xs) => {
+            zPts.forEach((rz) => addScrew(mb, [xs * (hx - 5.5), rz], -hy, 1, "y", { len: 7.2 }));
+          });
+        }
+      });
+      makePart({
+        id: "screws_front", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdgeFw,
+        explodeVec: [0, 0, 42],
+        build: (mb) => {
+          corners.forEach(([xs, ys]) => addScrew(mb, [xs * (hx - 9.5), ys * (hy - 9.5)], zFrontEnd - 6.0, 1, "z", { len: 8.0, proud: 0.9 }));
+          addScrew(mb, [-hx + 20, isFw5 ? -54 : 52], zFrontFace - 10.0, 1, "z", { len: 8.0, proud: 0.9 });
+          if (!isFw5) {
+            [-32, 32].forEach((bx) => {
+              [(hy - 85) - 9, (hy - 85) + 9].forEach((by) => {
+                addScrew(mb, [bx, by], zFrontFace - 6.2, 1, "z", { len: 5.8, proud: 0.8 });
+              });
+            });
+          }
+        }
+      });
+      makePart({
+        id: "screws_rear", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdgeFw,
+        explodeVec: [0, 0, -96],
+        build: (mb) => {
+          corners.forEach(([xs, ys]) => addScrew(mb, [xs * (hx - 9.5), ys * (hy - 9.5)], -hz, 1, "z", { len: 9.0 }));
+          addScrew(mb, [-hx + 20, isFw5 ? -54 : 52], -hz, 1, "z", { len: 10.0 });
+          [0, 20].forEach((px) => addScrew(mb, [px, pcbY - 66], zRearFace - 7.25, 1, "z", { len: 9.5, proud: 0.6 }));
+        }
+      });
+      makePart({
+        id: "screws_psu_rear", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_BLACK, edgeColor: screwBlackEdgeFw,
+        explodeVec: [0, isFw5 ? -16 : 16, -92],
+        build: (mb) => {
+          const psuPts = isFw5
+            ? [[-54, -100], [34, -100], [-54, -68], [34, -68]]
+            : [[-54, 66], [54, 66], [-54, 110], [54, 110]];
+          const pSpec = isFw5 ? { headR: 2.8, shankR: 1.5, len: 8.0 } : { headR: 3.1, shankR: 1.7, len: 8.5 };
+          psuPts.forEach(([px, py]) => addScrew(mb, [px, py], -hz, 1, "z", pSpec));
+        }
+      });
+      makePart({
+        id: "screws_mobo", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_BLACK, edgeColor: screwBlackEdgeFw,
+        explodeVec: [-18, 0, 0],
+        build: (mb) => {
+          [pcbY - 76, pcbY + 76].forEach((sy) => {
+            [-hz + 91 - 76, -hz + 91 + 76].forEach((sz) => {
+              addScrew(mb, [sy, sz], mxFw - 1.2, 1, "x", { headR: 2.9, proud: 1.5, len: 6.5 });
+            });
+          });
+        }
+      });
+      makePart({
+        id: "screws_spine", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdgeFw,
+        explodeVec: [34, 0, 0],
+        build: (mb) => {
+          [pcbY - 76, pcbY + 76].forEach((sy) => {
+            [-hz + 91 - 76, -hz + 91 + 76].forEach((sz) => {
+              addScrew(mb, [sy, sz], hx, -1, "x", { len: 9.0, proud: 0.35 });
+            });
+          });
+          [pcbY - 52.5, pcbY + 52.5].forEach((sy) => {
+            [-hz + 81 - 52.5, -hz + 81 + 52.5].forEach((sz) => {
+              addScrew(mb, [sy, sz], trayX - 83.0, 1, "x", { len: 11.0, proud: 0.8 });
+            });
+          });
+        }
+      });
+      makePart({
+        id: "screws_fans_rad", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_BLACK, edgeColor: screwBlackEdgeFw,
+        explodeVec: [0, 58, 0],
+        build: (mb) => {
+          fwTopZs.forEach((fz) => {
+            [-1, 1].forEach((sx) => {
+              [-1, 1].forEach((sz) => {
+                addScrew(mb, [fwCx + sx * 35.75, fz + sz * 35.75], fanBrkTopY, -1, "y", { headR: 2.9, shankR: 1.6, len: 8.0, proud: 0.4 });
+              });
+            });
+          });
+        }
+      });
+      makePart({
+        id: "screws_fan_bracket", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdgeFw,
+        explodeVec: [0, 56, 0],
+        build: (mb) => {
+          [-1, 1].forEach((sx) => {
+            fanBrkRailZs.forEach((rz) => addScrew(mb, [sx * (hx - 10.0), rz], fanBrkTopY, -1, "y", { len: 7.5, proud: 0.4 }));
+          });
+        }
+      });
+      makePart({
+        id: "screws_feet", layer: "fasteners", group: "fasteners", color: PALETTE.SCREW_STEEL, edgeColor: screwSteelEdgeFw,
+        explodeVec: [0, -78, 0],
+        build: (mb) => {
+          const fx = hx - 20, fzOff = hz - 22;
+          [[-fx, fzOff], [fx, fzOff], [-fx, -fzOff], [fx, -fzOff]].forEach(([x, z]) => {
+            addScrew(mb, [x, z], -hy - 5.4, 1, "y", { len: 9.5, proud: 0.4 });
+          });
         }
       });
 
@@ -4659,6 +5253,8 @@
     function buildAccessories(v, makePart) {
       const W = v.w, H = v.h, L = v.l;
       const hx = W / 2, hy = H / 2, hz = L / 2;
+      const accScrewSteelEdge = [0.22, 0.26, 0.32];
+      const accScrewBlackEdge = [0.56, 0.60, 0.66];
 
       // 1. K-ACC-HDL: Top Carry Handle (Z = ±64 yokes, top grip bar Y = [hy+20..hy+28])
       makePart({
@@ -4670,6 +5266,15 @@
             mb.addBox(0, hy + 13.2, zp, 18.0, 13.6, 8.0, false);
           });
           mb.addBox(0, hy + 24.0, 0, 22.0, 8.0, 136.0, false);
+        }
+      });
+      makePart({
+        id: "acc_screws_handle", layer: "fasteners", group: "fasteners", accKey: "handle",
+        color: PALETTE.SCREW_STEEL, edgeColor: accScrewSteelEdge, explodeVec: [0, 96, 0],
+        build: (mb) => {
+          [-1, 1].forEach((sx) => {
+            [-64, 64].forEach((zp) => addScrew(mb, [sx * (hx - 11.0), zp], hy + 6.4, -1, "y", { len: 10.5 }));
+          });
         }
       });
 
@@ -4689,6 +5294,13 @@
         color: PALETTE.TPU, explodeVec: [88, 12, 0],
         build: (mb) => {
           mb.addBox(hx + 17.5, hy - 30.2, hz - 32.0, 23.0, 1.4, 18.0, false);
+        }
+      });
+      makePart({
+        id: "acc_screws_headset", layer: "fasteners", group: "fasteners", accKey: "headset",
+        color: PALETTE.SCREW_STEEL, edgeColor: accScrewSteelEdge, explodeVec: [96, 12, 0],
+        build: (mb) => {
+          [-8.0, 8.0].forEach((dy) => addScrew(mb, [hy - 35.0 + dy, hz - 32.0], hx + 4.4, -1, "x", { len: 9.0 }));
         }
       });
 
@@ -4713,6 +5325,16 @@
           });
         }
       });
+      makePart({
+        id: "acc_screws_tallFeet", layer: "fasteners", group: "fasteners", accKey: "tallFeet",
+        color: PALETTE.SCREW_STEEL, edgeColor: accScrewSteelEdge, explodeVec: [0, -90, 0],
+        build: (mb) => {
+          const fx = hx - 20, fzOff = hz - 22;
+          [[-fx, fzOff], [fx, fzOff], [-fx, -fzOff], [fx, -fzOff]].forEach(([x, z]) => {
+            addScrew(mb, [x, z], -hy - 20.0, 1, "y", { len: 20.0 });
+          });
+        }
+      });
 
       // 4. K-ACC-DOCK: Vertical USB4 NVMe / 2.5" Side Dock (+X lower-front, Z=[hz-44..hz-8])
       makePart({
@@ -4730,6 +5352,13 @@
         color: PALETTE.ALUM, explodeVec: [94, -14, 0],
         build: (mb) => {
           mb.addBox(hx + 16.1, -hy + 52.0, hz - 26.0, 1.0, 64.0, 28.0, false);
+        }
+      });
+      makePart({
+        id: "acc_screws_ssdDock", layer: "fasteners", group: "fasteners", accKey: "ssdDock",
+        color: PALETTE.SCREW_STEEL, edgeColor: accScrewSteelEdge, explodeVec: [98, -14, 0],
+        build: (mb) => {
+          [-20.0, 20.0].forEach((dy) => addScrew(mb, [-hy + 52.0 + dy, hz - 26.0], hx + 3.4, -1, "x", { len: 8.5 }));
         }
       });
 
@@ -4751,6 +5380,20 @@
                 const vMin = sz > 0 ? zPos : (zPos - 8.0);
                 const vMax = sz > 0 ? (zPos + 8.0) : zPos;
                 mb.addPerforatedCornerEar([hu, zPos + sz * 4.0], uMin, uMax, vMin, vMax, xs, sz, 1.8, 2.3, hy + 23.0, hy + 28.0, "y", 8, false);
+              });
+            });
+          });
+        }
+      });
+      makePart({
+        id: "acc_screws_deskClamp", layer: "fasteners", group: "fasteners", accKey: "deskClamp",
+        color: PALETTE.SCREW_STEEL, edgeColor: accScrewSteelEdge, explodeVec: [0, 104, 0],
+        build: (mb) => {
+          [-84, 84].forEach((zPos) => {
+            [-1, 1].forEach((xs) => {
+              addScrew(mb, [xs * (hx - 11.0), zPos], hy + 5.4, -1, "y", { len: 10.5 });
+              [-4.0, 4.0].forEach((dz) => {
+                addScrew(mb, [xs * (hx + 18.0), zPos + dz], hy + 23.0, 1, "y", { len: 10.0 });
               });
             });
           });
@@ -4862,6 +5505,15 @@
             // Dual triangular web shear struts in YZ plane
             mb.addPrism([[y0 + 6.0, z0 + 6.0], [y1 - 6.0, zC - 3.0], [y1 - 6.0, zC + 3.0], [y0 + 14.0, z0 + 6.0]], xT - 2.2, xT + 2.2, "x", true, false);
             mb.addPrism([[y1 - 6.0, zC - 3.0], [y0 + 6.0, z1 - 6.0], [y0 + 14.0, z1 - 6.0], [y1 - 6.0, zC + 3.0]], xT - 2.2, xT + 2.2, "x", true, false);
+          }
+        });
+        makePart({
+          id: "acc_screws_midTruss", layer: "fasteners", group: "fasteners", accKey: "midTruss",
+          color: PALETTE.SCREW_STEEL, edgeColor: accScrewSteelEdge, explodeVec: [30, 0, 16],
+          build: (mb) => {
+            [y0 + 3.0, y1 - 3.0].forEach((yy) => {
+              [z0 + 3.0, z1 - 3.0].forEach((zz) => addScrew(mb, [yy, zz], xT + 2.5, -1, "x", { len: 8.5 }));
+            });
           }
         });
       }
@@ -4983,6 +5635,15 @@
           color: PALETTE.LED_GLOW, isLed: true, ledPhase: 0.55, explodeVec: [48, 6, 12],
           spin: { center: aioFanCtr, axis: "x", dir: -1, speedScale: 1.1 },
           build: (mb) => addFanHubLed(mb, aioFanCtr, 120, 15, "x")
+        });
+        makePart({
+          id: "acc_screws_cpuAio", layer: "fasteners", group: "fasteners", accKey: "cpuAio120",
+          color: PALETTE.SCREW_BLACK, edgeColor: accScrewBlackEdge, explodeVec: [66, 0, 12],
+          build: (mb) => {
+            [-52.5, 52.5].forEach((dy) => {
+              [-52.5, 52.5].forEach((dz) => addScrew(mb, [yAioC + dy, zAioC + dz], hx, -1, "x", { headR: 3.1, shankR: 1.7, len: 10.0 }));
+            });
+          }
         });
       }
 
@@ -5534,14 +6195,16 @@
       if (acc.cpuAio120 && (variantKey === "k9" || variantKey === "k11" || variantKey === "kaio")) accMassKg += 0.68;
       if (acc.frontScreen) accMassKg += 0.14;
       const hasMidTruss = !!(acc.midTruss && v.midRailLen > 0 && v.family === "itx");
+      const gpuStruct = (cfg.gpuStruct !== false) && v.family === "itx";
+      const gpuStructMassKg = gpuStruct ? 0.095 : 0;
 
       const atxMassKg = v.useAtx ? 0.65 : 0;
       const extraGpuKg = v.extraGpuKg || 0;
       const effGpuKg = prof.gpuKg + extraGpuKg;
-      const totalMassKg = prof.shellKg + prof.psuKg + atxMassKg + prof.moboCpuKg + effGpuKg + prof.coolingKg + accMassKg;
+      const totalMassKg = prof.shellKg + prof.psuKg + atxMassKg + prof.moboCpuKg + effGpuKg + prof.coolingKg + accMassKg + gpuStructMassKg;
       const weightN = totalMassKg * 9.81;
       const nSplices = Math.round((v.midRailLen || 0) / 100);
-      const spliceCompliant = 1.0 / (1.0 + 0.24 * nSplices * (tieRod ? 0.52 : 1.0) * (hasMidTruss ? 0.55 : 1.0));
+      const spliceCompliant = 1.0 / (1.0 + 0.24 * nSplices * (tieRod ? 0.52 : 1.0) * (hasMidTruss ? 0.55 : 1.0) * (gpuStruct ? 0.72 : 1.0));
       const kRod = tieRod ? prof.tieRodBoost : 1.0;
 
       // Equivalent composite chassis stiffness (4 × 13.5mm notched rails + screw-coupled perforated skins)
@@ -5550,19 +6213,24 @@
       const dX = hx - 9.0;
       const compCoupling = tieRod ? 0.14 : 0.085; // M3 fastener shear transfer vs unbraced slip
       const I_rails = 4 * 1380; // individual rail bending inertia mm^4
-      const I_eq = (I_rails + compCoupling * (railArea * dY * dY * 0.55 + 2.4 * v.h * v.h * v.h / 12 * 0.12)) * spliceCompliant * kRod * (hasMidTruss ? 1.12 : 1.0);
+      const I_eq = (I_rails + compCoupling * (railArea * dY * dY * 0.55 + 2.4 * v.h * v.h * v.h / 12 * 0.12)) * spliceCompliant * kRod * (hasMidTruss ? 1.12 : 1.0) * (gpuStruct ? 1.18 : 1.0);
       const EI_eff = effEXy * I_eq; // N*mm^2
       const E_shear = effEZ * 0.37;
-      const J_eq = (2.0 * Math.pow(v.w - 8, 2) * Math.pow(v.h - 8, 2) * 2.2 / ((v.w + v.h) * 1.35)) * 0.22 * spliceCompliant * kRod * (hasMidTruss ? 1.18 : 1.0);
+      const J_eq = (2.0 * Math.pow(v.w - 8, 2) * Math.pow(v.h - 8, 2) * 2.2 / ((v.w + v.h) * 1.35)) * 0.22 * spliceCompliant * kRod * (hasMidTruss ? 1.18 : 1.0) * (gpuStruct ? 1.24 : 1.0);
       const GJ_Nmm2 = E_shear * J_eq;
       const torsionStiffNmPerDeg = Math.max(4.5, (GJ_Nmm2 / (v.l * 1000)) * (Math.PI / 180));
 
       const spanMm = Math.max(150, v.l - 22);
       const zMid = 0;
       const spliceJointZ = nSplices >= 2 ? 0 : (nSplices === 1 ? -54.5 : hz - 20);
-      const gpuCantileverShare = effGpuKg * 9.81 * (prof.hasAntiSag && tieRod ? 0.28 : 0.72);
+      const gpuCantileverShare = effGpuKg * 9.81 * (
+        gpuStruct
+          ? (tieRod ? 0.16 : 0.34)
+          : (prof.hasAntiSag && tieRod ? 0.28 : 0.72)
+      );
       const railZFactor = tieRod ? 0.74 : 1.0;
       const trussStressFactor = hasMidTruss ? 0.88 : 1.0;
+      const gpuStructStressFactor = gpuStruct ? 0.88 : 1.0;
 
       // Local cantilevered L-bracket / M3 rabbet notch section modulus (22×6.5mm stepped rib, Kt=2.1)
       const zLocalBracket = (22 * 6.5 * 6.5) / 6;
@@ -5597,19 +6265,19 @@
 
       if (lcase.id === "desktop") {
         peakDeflectMm = baseBeamMm * (v.family === "itx" ? 1.05 : 0.92);
-        const gpuDeflectExtra = prof.hasAntiSag ? (gpuCantileverShare * 22) / (effEXy * (tieRod ? 1.35 : 0.75)) : 0;
+        const gpuDeflectExtra = prof.hasAntiSag ? (gpuCantileverShare * 22) / (effEXy * (tieRod ? 1.35 : 0.75) * (gpuStruct ? 1.45 : 1.0)) : 0;
         peakDeflectMm += gpuDeflectExtra;
         const mGlobal = (weightN * spanMm) / 8 + gpuCantileverShare * 36;
         const zFrame = I_eq / Math.max(60, dY);
-        const sigmaGlobal = (mGlobal / zFrame) * ktNotch * (1 + 0.18 * nSplices) * trussStressFactor;
-        const sigmaLocal = (weightN * 0.42 * 18 + gpuCantileverShare * 14) / zLocalBracket * (tieRod ? 0.68 : 1.06);
+        const sigmaGlobal = (mGlobal / zFrame) * ktNotch * (1 + 0.18 * nSplices) * trussStressFactor * gpuStructStressFactor;
+        const sigmaLocal = (weightN * 0.42 * 18 + gpuCantileverShare * 14) / zLocalBracket * (tieRod ? 0.68 : 1.06) * gpuStructStressFactor;
         peakStressMpa = sigmaGlobal + sigmaLocal * trussStressFactor;
         allowableMpa = Math.min(effSigZ * 1.12, effSigXY * 0.65);
         twistDeg = (gpuCantileverShare * 0.025) / torsionStiffNmPerDeg;
-        insertLoadN = (weightN * 0.32 + gpuCantileverShare) * (tieRod ? 0.72 : 1.08);
+        insertLoadN = (weightN * 0.32 + gpuCantileverShare) * (tieRod ? 0.72 : 1.08) * (gpuStruct ? 0.84 : 1.0);
         criticalJoint = nSplices > 0
           ? (tieRod ? "K-RAIL-M100 Splice (Tied)" : "K-RAIL-M100 Mid Splice")
-          : (prof.hasAntiSag ? "GPU Cradle / Lower Rail" : "FW Tray + Lower Feet");
+          : (gpuStruct ? "K-GPU-STRUCT / Lower Rail" : (prof.hasAntiSag ? "GPU Cradle / Lower Rail" : "FW Tray + Lower Feet"));
 
         const sCenter = clamp01(peakStressMpa / (allowableMpa * 1.15));
         const sFoot = clamp01((peakStressMpa * 0.58) / (allowableMpa * 1.15));
@@ -5624,7 +6292,7 @@
           { label: `Mid Sag ${peakDeflectMm.toFixed(2)} mm`, sub: `${criticalJoint}`, pos: [0, -hy + 18, zMid], exp: [0, 0, 0], stressNorm: sCenter },
           { label: `Von Mises ${peakStressMpa.toFixed(1)} MPa`, sub: `Allow ${allowableMpa.toFixed(0)} MPa`, pos: [hx - 12, hy * 0.35, spliceJointZ], exp: [0, 0, 0], stressNorm: sCenter },
           { label: `Foot React ${(weightN / 4).toFixed(1)} N`, sub: `4× TPU Pad`, pos: [hx - 14, -hy - 4, hz - 18], exp: [0, 0, 0], stressNorm: sFoot },
-          { label: prof.hasAntiSag ? `Anti-Sag ${gpuCantileverShare.toFixed(1)} N` : `Tray ${(prof.moboCpuKg * 9.81).toFixed(1)} N`, sub: tieRod ? "Brace Locked" : "Unbraced", pos: [-hx * 0.4, 8, -hz + 115], exp: [0, 0, 0], stressNorm: sBrace }
+          { label: gpuStruct ? `GPU Subframe ${gpuCantileverShare.toFixed(1)} N` : (prof.hasAntiSag ? `Anti-Sag ${gpuCantileverShare.toFixed(1)} N` : `Tray ${(prof.moboCpuKg * 9.81).toFixed(1)} N`), sub: gpuStruct ? (tieRod ? "K-GPU-STRUCT Locked" : "Subframe Active") : (tieRod ? "Brace Locked" : "Unbraced"), pos: [-hx * 0.4, 8, -hz + 115], exp: [0, 0, 0], stressNorm: sBrace }
         ];
         vectors = [
           { from: [0, hy + 28, zMid], to: [0, hy - 2, zMid], kind: "load", label: `${weightN.toFixed(0)} N Gravity` },
@@ -5723,11 +6391,11 @@
         // Horizontal Flat Stack (+1.5G Lateral Side-Wall & Mid-Splice Bending)
         const flatW = weightN * lcase.gFactor;
         const flatSpan = v.l - 18;
-        const rotInertiaX = (I_rails + compCoupling * (railArea * hx * hx * 0.55 + 2.4 * v.w * v.w * v.w / 12 * 0.14)) * spliceCompliant * kRod;
+        const rotInertiaX = (I_rails + compCoupling * (railArea * hx * hx * 0.55 + 2.4 * v.w * v.w * v.w / 12 * 0.14)) * spliceCompliant * kRod * (gpuStruct ? 1.15 : 1.0);
         peakDeflectMm = (((5 * flatW * flatSpan * flatSpan * flatSpan) / (384 * effEXy * rotInertiaX)) + spliceFlexMm * 1.25) * (1 + 0.16 * nSplices) * (tieRod ? 0.85 : 1.08);
-        insertLoadN = (flatW * 0.30) * (tieRod ? 0.78 : 1.05);
-        const flatGlobalSigma = ((flatW * flatSpan) / (8 * (rotInertiaX / Math.max(52, hx)))) * ktNotch;
-        const flatLocalSigma = ((insertLoadN / 28.0) * 1.35 + (flatW * 12) / zLocalBracket);
+        insertLoadN = (flatW * 0.30) * (tieRod ? 0.78 : 1.05) * (gpuStruct ? 0.84 : 1.0);
+        const flatGlobalSigma = ((flatW * flatSpan) / (8 * (rotInertiaX / Math.max(52, hx)))) * ktNotch * gpuStructStressFactor;
+        const flatLocalSigma = ((insertLoadN / 28.0) * 1.35 + (flatW * 12) / zLocalBracket) * gpuStructStressFactor;
         peakStressMpa = Math.max(flatGlobalSigma, flatLocalSigma) * (1 + 0.16 * nSplices) * (tieRod ? 0.80 : 1.14) * trussStressFactor;
         allowableMpa = Math.min(effSigZ * 1.15, effSigXY * 0.70);
         twistDeg = (flatW * 0.012) / torsionStiffNmPerDeg;
@@ -5784,6 +6452,7 @@
         loadCaseId: lcase.id,
         loadCaseName: lcase.name,
         tieRod,
+        gpuStruct,
         totalMassKg,
         peakDeflectMm,
         peakStressMpa,
@@ -6039,6 +6708,632 @@
     }
 
     // =========================================================================
+    // 4F. BUILD SPEC & BUILD SUMMARY EXPORT HELPERS
+    // =========================================================================
+    function isSharedModuleActive(m, v, st = state) {
+      if (!m || !v) return false;
+      if (m.sku === "K-END-146") return v.family === "itx" && v.w === 146;
+      if (m.sku === "K-END-166") return v.family === "itx" && v.w >= 166;
+      if (m.sku === "K-ATX-KIT") return !!v.useAtx;
+      if (m.sku === "K-SPINE-3POS") return !!v.supportsSpine;
+      if (m.sku === "K-GPU-STRUCT") return v.family === "itx" && (!st || !st.struct || st.struct.gpuStruct !== false);
+      return Array.isArray(m.fits) && m.fits.includes(v.id);
+    }
+
+    function getActiveSharedModules(v, st = state) {
+      return SHARED_MODULES
+        .filter((m) => isSharedModuleActive(m, v, st))
+        .map((m) => ({ sku: m.sku, name: m.name, spec: m.spec }));
+    }
+
+    function getMountedAccessories(variantKey, accState) {
+      const accCfg = accState || {};
+      return ACCESSORIES_CATALOG
+        .filter((a) => (!a.fits || a.fits.includes(variantKey)) && !!accCfg[a.key])
+        .map((a) => ({
+          key: a.key,
+          sku: a.sku,
+          name: a.name,
+          compat: a.compat,
+          filament: a.filament,
+          fasteners: a.fasteners,
+          desc: a.desc
+        }));
+    }
+
+    function getExportFileBase(spec) {
+      const ch = spec && spec.chassis ? spec.chassis : {};
+      const parts = ["kanso", ch.variant || "build"];
+      if (ch.family === "itx") {
+        parts.push(ch.cpuPlatform || "amd");
+        parts.push(ch.psuMode || "sfx");
+        if (ch.supportsSpine && ch.spinePos && ch.spinePos !== "gpu") {
+          parts.push(ch.spinePos);
+        }
+      }
+      return parts
+        .join("-")
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function buildSpecPayload(st = state) {
+      const cpuPlatform = st.cpuPlatform || "amd";
+      const psuMode = st.psuMode || "sfx";
+      const spinePos = st.spinePos || "gpu";
+      const simCfg = st.sim || {};
+      const structCfg = st.struct || {};
+      const matCfg = st.material || {};
+      const accCfg = st.accessories || {};
+      const layerCfg = st.layers || {};
+
+      const v = getEffectiveVariant(st.variant, psuMode, spinePos, cpuPlatform);
+      const filtersActive = typeof layerCfg.filters === "boolean" ? layerCfg.filters : true;
+      const thermal = computeThermalModel(st.variant, {
+        ...simCfg,
+        filters: filtersActive,
+        tallFeet: !!accCfg.tallFeet,
+        cpuAio120: !!accCfg.cpuAio120,
+        psuMode,
+        spinePos,
+        cpuPlatform
+      });
+      const struct = computeStructuralModel(st.variant, {
+        ...structCfg,
+        psuMode,
+        spinePos,
+        cpuPlatform,
+        accessories: accCfg
+      }, thermal);
+
+      const gpuStructActive = v.family === "itx" && structCfg.gpuStruct !== false;
+      const activeModules = getActiveSharedModules(v, st);
+      const mountedAccessories = getMountedAccessories(st.variant, accCfg);
+      const hardwareBom = getEffectiveRealParts(v, {
+        accessories: accCfg,
+        filters: filtersActive,
+        gpuStruct: gpuStructActive
+      }).map(([role, spec]) => ({ role, spec }));
+
+      const loadPreset = LOAD_PRESETS[simCfg.load || "ai_full"] || LOAD_PRESETS.ai_full;
+      const matPreset = MATERIAL_PRESETS[matCfg.preset];
+      const finishMeta = MATERIAL_FINISHES[matCfg.finish];
+      const ledLabels = { cyan: "Cyan", amber: "Amber", white: "White", spectrum: "RGB Spectrum", off: "Off" };
+
+      return {
+        schemaVersion: "kanso-v2-build-spec/1.0",
+        exportedAt: new Date().toISOString(),
+        chassis: {
+          variant: v.id,
+          name: v.name,
+          badge: v.badge,
+          family: v.family,
+          volume: v.volume,
+          dimensionsMm: { width: v.w, height: v.h, length: v.l },
+          orientation: st.orientation || "vertical",
+          stanceLabel: (st.orientation || "vertical") === "horizontal"
+            ? "Horizontal Flat Pads"
+            : "Vertical CNC/TPU Feet",
+          cpuPlatform: v.cpuPlatform,
+          cpuPlatformLabel: v.family === "itx"
+            ? (v.cpuPlatform === "intel" ? "Intel LGA1851" : "AMD AM5")
+            : "AMD AI Max+ 395 Unified",
+          psuMode: v.useAtx ? "atx" : (v.id === "fw5" ? "flex_atx" : "sfx"),
+          psuLabel: v.psuLabel,
+          supportsSpine: !!v.supportsSpine,
+          spinePos: v.spinePos,
+          coolerMax: v.coolerMax,
+          gpuMax: v.gpuLabel,
+          fans: v.fansText,
+          maxBedPart: v.maxBedPart,
+          filamentEstimate: v.filament,
+          inserts: v.inserts,
+          railSegments: [...(v.railSegs || [])],
+          dustFiltersInstalled: filtersActive,
+          reuseSummary: v.reuseSummary || ""
+        },
+        style: {
+          preset: matCfg.preset || "custom",
+          presetName: matPreset ? matPreset.name : "Custom",
+          shellHex: matCfg.shell || "#c7ccd1",
+          frameHex: matCfg.frame || "#9ea5ad",
+          accentHex: matCfg.accent || "#f5a81f",
+          finish: matCfg.finish || "cf_matte",
+          finishLabel: finishMeta ? finishMeta.label : (matCfg.finish || "CF Matte"),
+          ledMode: st.ledMode || "cyan",
+          ledLabel: ledLabels[st.ledMode || "cyan"] || (st.ledMode || "cyan"),
+          xrayPanels: !!layerCfg.xray
+        },
+        structure: {
+          filamentId: struct.materialId,
+          filamentName: struct.materialName,
+          loadCaseId: struct.loadCaseId,
+          loadCaseName: struct.loadCaseName,
+          tieRod: !!struct.tieRod,
+          gpuStruct: gpuStructActive
+        },
+        simulation: {
+          thermal: {
+            loadProfile: simCfg.load || "ai_full",
+            loadLabel: loadPreset.label,
+            fanRpmPct: simCfg.fanRpm !== undefined ? simCfg.fanRpm : 70,
+            ambientC: thermal.ambientC,
+            hasDiscreteGpu: thermal.hasDiscreteGpu,
+            gpuPowerW: Math.round(thermal.gpuW),
+            cpuPowerW: Math.round(thermal.cpuW),
+            psuLossW: Math.round(thermal.psuLossW),
+            totalHeatW: Math.round(thermal.totalW),
+            airflowCfm: Math.round(thermal.effCfm),
+            gpuTempC: thermal.hasDiscreteGpu ? Math.round(thermal.gpuC) : null,
+            cpuTempC: Math.round(thermal.cpuC),
+            psuTempC: Math.round(thermal.psuC),
+            exhaustTempC: Math.round(thermal.exhaustC),
+            wallMaxC: Math.round(thermal.wallMaxC),
+            wallStatus: thermal.wallStatus,
+            filamentRec: thermal.filamentRec
+          },
+          structural: {
+            totalMassKg: Number(struct.totalMassKg.toFixed(2)),
+            peakDeflectionMm: Number(struct.peakDeflectMm.toFixed(2)),
+            peakStressMpa: Number(struct.peakStressMpa.toFixed(1)),
+            allowableStressMpa: Number(struct.allowableMpa.toFixed(1)),
+            safetyFactor: Number(struct.safetyFactor.toFixed(2)),
+            torsionStiffnessNmPerDeg: Math.round(struct.torsionStiffNmPerDeg),
+            twistDeg: Number(struct.twistDeg.toFixed(2)),
+            insertLoadN: Math.round(struct.insertLoadN),
+            insertRatedN: Math.round(struct.insertRatedN),
+            insertUtilPct: Math.round(struct.insertUtilPct),
+            nSplices: struct.nSplices,
+            criticalJoint: struct.criticalJoint,
+            hdtMarginC: Math.round(struct.tempMarginC),
+            verdict: struct.verdict
+          }
+        },
+        activeModules,
+        mountedAccessories,
+        hardwareBom
+      };
+    }
+
+    function buildSummaryMarkdown(st = state, prebuiltSpec = null) {
+      const spec = prebuiltSpec || buildSpecPayload(st);
+      const ch = spec.chassis;
+      const sty = spec.style;
+      const fe = spec.structure;
+      const th = spec.simulation.thermal;
+      const stRes = spec.simulation.structural;
+      const mdCell = (val) => String(val ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+      const spineLine = ch.supportsSpine
+        ? `${ch.spinePos === "cpu" ? "Pos 3 (70 mm CPU / 56 mm GPU)" : (ch.spinePos === "bal" ? "Pos 2 (58 mm CPU / 68 mm GPU)" : "Pos 1 (50 mm CPU / 76 mm GPU)")}`
+        : "Fixed Spine";
+
+      const lines = [
+        `# Kanso Build Summary — ${ch.name} (${ch.volume})`,
+        ``,
+        `- **Schema:** ${spec.schemaVersion}`,
+        `- **Exported:** ${spec.exportedAt}`,
+        `- **Badge:** ${ch.badge}`,
+        ``,
+        `## Chassis & Layout`,
+        `- **Dimensions:** ${ch.dimensionsMm.width} × ${ch.dimensionsMm.height} × ${ch.dimensionsMm.length} mm (${ch.volume})`,
+        `- **Platform / PSU:** ${ch.cpuPlatformLabel} · ${ch.psuLabel}`,
+        `- **Spine Position:** ${spineLine}`,
+        `- **Orientation / Mount:** ${ch.stanceLabel}`,
+        `- **Max GPU / Cooler:** ${ch.gpuMax} · ${ch.coolerMax}`,
+        `- **Cooling Layout:** ${ch.fans}${ch.dustFiltersInstalled ? " + 50-Mesh Dust Filters" : " (Open Mesh · No Filters)"}`,
+        `- **Printability:** Max Bed Part ${ch.maxBedPart} · Filament ${ch.filamentEstimate} · ${ch.inserts}`,
+        ``,
+        `## Style & Finish`,
+        `- **Colorway:** ${sty.presetName} (Shell ${sty.shellHex} · Frame ${sty.frameHex} · Accent ${sty.accentHex})`,
+        `- **Surface Finish / Panels:** ${sty.finishLabel} · ${sty.xrayPanels ? "Translucent X-Ray" : "Solid Panels"}`,
+        `- **ARGB Lighting:** ${sty.ledLabel}`,
+        ``,
+        `## Thermal & Structural Simulation`,
+        `- **Thermal Load Profile:** ${th.loadLabel} @ ${th.fanRpmPct}% Fan RPM (${th.ambientC}°C ambient)`,
+        th.hasDiscreteGpu
+          ? `- **Temperatures:** GPU ${th.gpuTempC}°C (${th.gpuPowerW}W) · CPU ${th.cpuTempC}°C (${th.cpuPowerW}W) · PSU ${th.psuTempC}°C · Exhaust ${th.exhaustTempC}°C (${th.airflowCfm} CFM)`
+          : `- **Temperatures:** APU ${th.cpuTempC}°C (${th.cpuPowerW}W) · PSU ${th.psuTempC}°C · Exhaust ${th.exhaustTempC}°C (${th.airflowCfm} CFM · ${th.totalHeatW}W sys)`,
+        `- **Chassis Wall Temp:** ${th.wallMaxC}°C (${th.wallStatus})`,
+        `- **Structural Config:** ${fe.filamentName} · ${fe.loadCaseName} · ${fe.tieRod ? "M3 Tie-Rods Active" : "Unbraced"}${ch.family === "itx" ? (fe.gpuStruct ? " · K-GPU-STRUCT Subframe" : " · Anti-Sag Pad Only") : ""}`,
+        `- **Rigidity & FEA:** ${stRes.verdict} — SF ${stRes.safetyFactor.toFixed(1)}× · ${stRes.peakDeflectionMm.toFixed(2)} mm peak sag · ${stRes.peakStressMpa.toFixed(1)} / ${Math.round(stRes.allowableStressMpa)} MPa · ${stRes.torsionStiffnessNmPerDeg} N·m/° · Mass ${stRes.totalMassKg.toFixed(2)} kg`,
+        `- **Critical Joint:** ${stRes.criticalJoint} (${stRes.nSplices > 0 ? `${stRes.nSplices}× K-RAIL-M100` : "Unibody Rail"} · HDT margin ${stRes.hdtMarginC >= 0 ? "+" : ""}${stRes.hdtMarginC}°C)`,
+        ``,
+        `## Active Modular SKUs (${spec.activeModules.length})`,
+        ...spec.activeModules.map((m) => `- **${m.sku}** — ${m.name} (${m.spec})`),
+        ``,
+        `## Mounted Accessories (${spec.mountedAccessories.length})`,
+        ...(spec.mountedAccessories.length
+          ? spec.mountedAccessories.map((a) => `- **${a.sku}** — ${a.name} (${a.filament} · ${a.fasteners})`)
+          : [`- None mounted`]),
+        ``,
+        `## Installed Hardware BOM (${spec.hardwareBom.length})`,
+        `| Role | Specification |`,
+        `| --- | --- |`,
+        ...spec.hardwareBom.map((item) => `| ${mdCell(item.role)} | ${mdCell(item.spec)} |`)
+      ];
+      return lines.join("\n");
+    }
+
+    // =========================================================================
+    // 4G. INTERACTIVE IKEA STEP-BY-STEP ASSEMBLY MANUAL (STAGES 1-8)
+    // =========================================================================
+    const ASSEMBLY_STAGE_COUNT = 8;
+
+    function getPartAssemblyStage(part, v) {
+      if (!part || !part.id) return 8;
+      const id = part.id;
+
+      // Stage 1: Corner Frame, Keyed LEGO Rails, Brass Heat-Set Inserts & Mid-Truss
+      if (part.layer === "rails" || id === "brass_inserts" || id === "acc_mid_truss" || id === "acc_screws_midTruss") {
+        return 1;
+      }
+
+      // Stage 2: Rear Endplate, Feet & Internal Spine / Tray / GPU Subframe
+      if (
+        id.startsWith("panel_rear_") ||
+        id.startsWith("io_shield_") ||
+        id === "accent_rear_logo" ||
+        id === "screws_rear" ||
+        id === "feet_rigid" ||
+        id === "feet_tpu" ||
+        id === "screws_feet" ||
+        id.startsWith("acc_tall_feet") ||
+        id === "acc_screws_tallFeet" ||
+        id === "tray_itx_spine" ||
+        id === "tray_fw_itx" ||
+        id === "bracket_main" ||
+        id === "bracket_secondary" ||
+        id.startsWith("rigid_brace") ||
+        id === "psu_vent_baffle" ||
+        id === "psu_deck_front" ||
+        id === "led_ctrl_mount" ||
+        id === "screws_spine" ||
+        id === "accent_washers" ||
+        id.startsWith("gpu_struct_") ||
+        id === "screws_gpu_struct" ||
+        id.startsWith("gpu_sag_") ||
+        id === "screws_gpu_sag"
+      ) {
+        return 2;
+      }
+
+      // Stage 3: Motherboard, CPU Cooler, Riser & Optional 120mm CPU AIO
+      if (
+        id.startsWith("hw_mobo") ||
+        id.startsWith("hw_cpu_") ||
+        id.startsWith("hw_riser") ||
+        id === "hw_fw_mobo" ||
+        id === "hw_fw_copper_base" ||
+        id === "hw_fw_heatsink" ||
+        id === "hw_fw_nvme" ||
+        id === "screws_mobo" ||
+        id.startsWith("acc_cpu_aio_") ||
+        id === "acc_screws_cpuAio"
+      ) {
+        return 3;
+      }
+
+      // Stage 4: PSU, ARGB Hub, Modular Wiring Harness & Internal Bays
+      if (
+        id.startsWith("hw_psu") ||
+        id === "screws_psu_rear" ||
+        id === "hw_led_ctrl" ||
+        id === "accent_led_ctrl_glow" ||
+        part.layer === "wiring" ||
+        id.startsWith("acc_plenum_drawer") ||
+        id.startsWith("acc_hdd_")
+      ) {
+        return 4;
+      }
+
+      // Stage 5: GPU Lock-In (ITX) / 120mm Intake Shroud & PCIe x4 Card (FW)
+      if (
+        id.startsWith("hw_gpu") ||
+        id === "hw_aio_tubes" ||
+        id === "gpu_lock" ||
+        id.startsWith("hw_fw_fan_") ||
+        id === "duct_120_intake" ||
+        id.startsWith("hw_pcie_x4") ||
+        id === "pcie_x4_lock"
+      ) {
+        return 5;
+      }
+
+      // Stage 6: Removable Top Fan / 360-Rad Carrier Bracket & Top Cooling
+      if (
+        id === "fan_mount_bracket" ||
+        id === "screws_fan_bracket" ||
+        id.startsWith("hw_top_") ||
+        id === "hw_fan_mounts" ||
+        id === "screws_fans_rad"
+      ) {
+        return 6;
+      }
+
+      // Stage 7: Blind-Mounted Front Panel, Front I/O, Telemetry LCD & Magnetic Filters
+      if (
+        id.startsWith("panel_front_") ||
+        id.startsWith("front_io_") ||
+        id === "hw_front_io_pcb" ||
+        id === "pwr_btn_holder" ||
+        id === "accent_switches_logo" ||
+        id === "accent_front_leds" ||
+        id.startsWith("accent_fw_") ||
+        id === "screws_front" ||
+        part.layer === "filters" ||
+        id.startsWith("acc_front_lcd_")
+      ) {
+        return 7;
+      }
+
+      // Stage 8: Quick-Release Side Panels, Top/Bot Skins & Exterior Rail Add-Ons
+      return 8;
+    }
+
+    function getAssemblyManualSteps(st = state) {
+      const cpuPlatform = (st && st.cpuPlatform) || "amd";
+      const psuMode = (st && st.psuMode) || "sfx";
+      const spinePos = (st && st.spinePos) || "gpu";
+      const acc = (st && st.accessories) || {};
+      const structCfg = (st && st.struct) || {};
+      const layerCfg = (st && st.layers) || {};
+
+      const v = getEffectiveVariant((st && st.variant) || "kaio", psuMode, spinePos, cpuPlatform);
+      const isItx = v.family === "itx";
+      const isFw5 = v.id === "fw5";
+      const isAio = !!v.isAio;
+      const filtersOn = typeof layerCfg.filters === "boolean" ? layerCfg.filters : true;
+      const tieRodOn = structCfg.tieRod !== false;
+      const gpuStructOn = isItx && structCfg.gpuStruct !== false;
+      const cpuAioOn = !!(acc.cpuAio120 && (v.id === "k9" || v.id === "k11" || v.id === "kaio"));
+      const hasMidTruss = !!(acc.midTruss && (v.id === "k9" || v.id === "k11" || v.id === "kaio"));
+      const nMidPerCorner = v.id === "k7" || !isItx ? 0 : (v.midRailLen > 150 ? 2 : 1);
+      const topPanelBoltCount = isItx ? (v.id === "k7" ? 24 : 40) : 16;
+      const frontScrewCount = isItx ? 16 : (isFw5 ? 5 : 9);
+      const topFanCount = isFw5 ? 1 : (!isItx ? 2 : (v.id === "k7" ? 1 : (v.id === "k9" ? 2 : 3)));
+      const fanBrkScrewCount = (isItx && v.id !== "k7") ? 6 : 4;
+      const insertQty = parseInt(String(v.inserts || "152").replace(/[^\d]/g, ""), 10) || 152;
+      const cpuMoboItem = (v.realParts || []).find((r) => r[0] === "Motherboard");
+      const cpuChipItem = (v.realParts || []).find((r) => r[0] === "CPU");
+      const coolerItem = (v.realParts || []).find((r) => r[0] === "CPU Cooler");
+      const gpuItem = (v.realParts || []).find((r) => r[0] === "GPU");
+      const psuItem = (v.realParts || []).find((r) => r[0] === "PSU");
+
+      const midRailParts = nMidPerCorner > 0
+        ? [{ qty: nMidPerCorner * 4, sku: "K-RAIL-M100", name: "Mid Extender Rail (100 mm)", note: "T-tongue (+Z) into rear rail, splice collar locked" }]
+        : [];
+      const midBeltParts = isItx
+        ? [
+            { qty: 4, sku: "K-BELT-MID", name: v.midRailLen > 0 ? "Split Mid-Belt & Center Rails" : "Unibody Mid-Belt Rails", note: `Seats chassis length ${v.l} mm` },
+            ...(v.h > 310 ? [{ qty: 4, sku: "K-BELT-HAT", name: "Upper Hat Side Rails", note: isAio ? "360 radiator bay headroom" : "Full-ATX bay lift" }] : [])
+          ]
+        : [];
+      const trussParts = hasMidTruss
+        ? [{ qty: 2, sku: "K-TRUSS-M100", name: "Mid-Splice Shear Truss", note: "Bridges K-RAIL-M100 seam" }]
+        : [];
+
+      const s2Parts = [
+        { qty: 1, sku: isItx ? (v.w >= 166 ? "K-END-166-R" : "K-END-146-R") : "K-FW-REAR", name: isItx ? "Rear Endplate + Spine Ear Socket" : "Rear Endplate + Shield Bezel", note: isItx ? "Includes I/O recess & lower PSU aperture" : "Integrates brushed Rear I/O shield + Wi-Fi SMA" },
+        { qty: 1, sku: isItx ? "K-TRAY-ITX" : "K-TRAY-FW", name: isItx ? "ITX Spine Motherboard Tray + Cutout" : "Shifted +X Framework ITX Tray", note: isItx ? "104×98 mm rear M.2 & backplate cutout" : "10 mm standoff clearance for rear M.2" },
+        { qty: 4, sku: "K-FOOT-UNI", name: "Corner Squircle Feet + TPU Pads", note: "Snap rubber pads under rigid bases" }
+      ];
+      if (acc.tallFeet) {
+        s2Parts.push({ qty: 4, sku: "K-ACC-FEET22", name: "22 mm Studio Risers", note: "Stack coaxial under K-FOOT-UNI" });
+      }
+      if (isItx) {
+        s2Parts.push({ qty: 1, sku: "K-SPINE-BRK", name: "Upper/Lower Spine Brackets + Brace", note: `Locked at ${v.spinePos === "cpu" ? "70/56" : (v.spinePos === "bal" ? "58/68" : "50/76")} position` });
+        s2Parts.push({
+          qty: 1,
+          sku: gpuStructOn ? "K-GPU-STRUCT" : "K-GPU-PAD",
+          name: gpuStructOn ? "Structural GPU Subframe & Tie-Beam" : "Anti-Sag Cradle Pedestal + TPU",
+          note: gpuStructOn ? "Bolts −X I-beam + mid-belt crossmember + cradle" : "Seated on lower mid-deck"
+        });
+      } else {
+        s2Parts.push({ qty: 1, sku: "K-FW-BRACE", name: "Framework Rigid Brace + Washer Kit", note: "Ties PSU shelf & +X frame" });
+      }
+
+      const s2Fasteners = isItx
+        ? [
+            { label: "M3×8 CSK", qty: 16 + (gpuStructOn ? (v.l >= 318 ? 10 : 8) : 2), note: "Rear endplate, GPU lock & GPU subframe" },
+            { label: "M3×6 CSK", qty: 8, note: "ITX spine tray & bracket lugs" },
+            { label: "M3×10 CSK", qty: 4, note: "Bottom corner feet (through-rail)" },
+            ...(acc.tallFeet ? [{ label: "M3×20 CSK", qty: 4, note: "Tall riser feet stack" }] : []),
+            ...(tieRodOn ? [{ label: "M3 Tie-Rod", qty: gpuStructOn ? 6 : 2, note: `${v.id === "k7" ? "2× M3×30" : "2× M3×50"} spine + ${gpuStructOn ? "4× GPU subframe" : "none"}` }] : [])
+          ]
+        : [
+            { label: "M3×8 CSK", qty: 11, note: "7× rear endplate/PCIe + 4× FW tray" },
+            { label: "M3×12 CSK", qty: 4, note: "Forward duct capture bosses on tray" },
+            { label: "M3×10 CSK", qty: 4, note: "Corner feet" },
+            ...(acc.tallFeet ? [{ label: "M3×20 CSK", qty: 4, note: "Tall riser feet stack" }] : [])
+          ];
+
+      const s3Parts = isItx
+        ? [
+            { qty: 1, sku: "MB-ITX", name: cpuMoboItem ? cpuMoboItem[1] : "Mini-ITX Motherboard", note: "Pre-seat M.2 NVMe & DDR5 before invert" },
+            { qty: 1, sku: "CPU-CHIP", name: cpuChipItem ? cpuChipItem[1] : "CPU", note: "180° inverted onto K-TRAY-ITX standoffs" },
+            { qty: 1, sku: cpuAioOn ? "K-MOD-AIO120" : "COOLER", name: cpuAioOn ? "120 mm Slim CPU AIO Block & Rad" : (coolerItem ? coolerItem[1] : "Low-Profile CPU Cooler"), note: cpuAioOn ? "Mounts rad on front +X bay" : "Check 33 mm RAM clearance" },
+            { qty: 1, sku: "RISER-5.0", name: "20 cm Double-Reverse PCIe 5.0 Riser", note: "Route loop over top spine edge" }
+          ]
+        : [
+            { qty: 1, sku: "FW-MAINBOARD", name: "Framework AI Max+ 395 Board + 128GB", note: "Bonded 49 mm copper coldplate + M.2 2280" },
+            { qty: 1, sku: "HEATSINK", name: "Bonded Copper Skived Heatsink", note: "Faces −X intake chamber" }
+          ];
+      const s3Fasteners = [
+        { label: "M3×6 Black", qty: 4, note: "Motherboard PCB onto standoffs" },
+        ...(cpuAioOn ? [{ label: "M3×8 CSK", qty: 4, note: "CPU AIO +X bracket" }, { label: "#6-32 UNC", qty: 4, note: "120 mm radiator" }] : [])
+      ];
+
+      const s4Parts = [
+        { qty: 1, sku: v.useAtx ? "PSU-ATX" : (isFw5 ? "PSU-FLEX" : "PSU-SFX"), name: psuItem ? psuItem[1] : v.psuLabel, note: isItx ? "Fan facing DOWN toward bottom intake" : (isFw5 ? "Lower bay Flex-ATX" : "Upper bay SFX") },
+        { qty: 1, sku: "WIRE-KIT", name: "Modular Sleeved Harness (24-Pin / 8-Pin / GPU)", note: "Plug in PSU side before sliding into bay" }
+      ];
+      if (isItx) {
+        s4Parts.push({ qty: 1, sku: "ARGB-HUB", name: "6-Ch 5V ARGB/PWM Hub + Cradle", note: "Sits in front lower plenum" });
+      }
+      if (acc.plenumDrawer && (v.id === "k9" || v.id === "k11" || v.id === "kaio")) {
+        s4Parts.push({ qty: 1, sku: "K-MOD-DRAWER", name: "Lower Plenum Tool Drawer", note: "Snap rails ahead of PSU cables" });
+      }
+      if (acc.hddCage) {
+        s4Parts.push({ qty: 1, sku: "K-MOD-HDD", name: "Modular NAS Drive Cage", note: "Installs in front +X drive bay" });
+      }
+      const s4Fasteners = [
+        { label: "#6-32 Black", qty: 4, note: "PSU rear flange screws" },
+        ...(acc.hddCage ? [{ label: "M3×8 + TPU", qty: 4, note: "NAS drive cage isolators" }] : [])
+      ];
+
+      const s5Parts = isItx
+        ? [
+            { qty: 1, sku: "GPU-CARD", name: gpuItem ? gpuItem[1] : "Discrete GPU", note: "Slide into −X cradle & seat PCIe 5.0 riser" },
+            { qty: 1, sku: "K-GPU-LOCK", name: "Rear Multi-Slot GPU Lock Plate", note: isAio ? "Route braided water tubes up toward ceiling" : "Clamps GPU I/O bracket tight to rear plate" }
+          ]
+        : [
+            { qty: 1, sku: "FAN-120", name: "120×25 mm Intake Fan + Shroud Duct", note: "Pulls cool air straight through −X mesh" },
+            { qty: 1, sku: "PCIE-X4", name: "Low-Profile PCIe x4 NVMe / NIC Card + Lock", note: "Locked to rear 1-slot bracket" }
+          ];
+      const s5Fasteners = isItx
+        ? [{ label: "0 Screws", qty: 0, note: "Click riser latch; lock bolts pre-staged in Stage 2" }]
+        : [{ label: "M3×12 CSK", qty: 4, note: "120 mm intake shroud into FW tray" }];
+
+      const s6Parts = [
+        { qty: 1, sku: "K-FAN-BRK", name: "Removable Internal Top Fan / Rad Carrier", note: "Bolts inside top corner rails — zero screws on top outer panel" },
+        { qty: topFanCount, sku: isItx ? "FAN-120" : "FAN-80", name: isItx ? `${topFanCount}× 120×25 mm Top Exhaust Fans` : `${topFanCount}× 80×25 mm Top Exhaust Fans`, note: "Orient airflow UP (chimney exhaust)" }
+      ];
+      if (isAio) {
+        s6Parts.push({ qty: 1, sku: "RAD-360", name: `360 mm Top Radiator (${v.useAtx ? "400×120×65" : "396×120×38"} mm)`, note: "Attach rad to K-FAN-BRK underside" });
+      }
+      const s6Fasteners = [
+        { label: "M3×8 CSK", qty: fanBrkScrewCount, note: "Anchor K-FAN-BRK to top corner rails" },
+        { label: "Fan / Rad M3", qty: topFanCount * 4 * (isAio ? 2 : 1), note: isAio ? `${topFanCount * 4}× M3×6 (rad) + ${topFanCount * 4}× M3×30 (fans)` : "Black oxide fan screws into K-FAN-BRK" }
+      ];
+
+      const s7Parts = [
+        { qty: isItx ? 2 : 1, sku: isItx ? "K-FRONT-SPLIT" : "K-FRONT-FW", name: isItx ? "Front Upper + Lower Faceplate + Center Bridge" : "Framework Front Faceplate (USB-C Bays)", note: "Drives blind from INSIDE chassis (+Z) — zero visible front screw heads" },
+        { qty: 1, sku: isItx ? "K-IO-FRONT" : "K-IO-FW", name: isItx ? "Front I/O PCB + Choc Switch Bezel" : "Framework Front Button + Dual USB-C Exp", note: "Plug USB-C Key-A & F_PANEL before seating front" }
+      ];
+      if (acc.frontScreen) {
+        s7Parts.push({ qty: 1, sku: "K-MOD-LCD", name: isItx ? "5.0\" IPS Flush Front Telemetry Display" : "3.5\" IPS Flush Front Telemetry Display", note: "Route internal USB-C cable behind bezel" });
+      }
+      if (filtersOn) {
+        s7Parts.push({ qty: isItx ? 4 : 3, sku: "FILTER-50M", name: "Magnetic 50-Mesh Nylon Dust Filters", note: "Snap inside top, bottom, side & rear PSU intakes" });
+      }
+      const s7Fasteners = [
+        { label: "M3×8 Blind", qty: frontScrewCount, note: "Driven forward from inside behind front skin" },
+        ...(acc.frontScreen ? [{ label: "M2.5 CSK", qty: 4, note: "Telemetry LCD bezel studs" }] : []),
+        ...(filtersOn ? [{ label: "Magnetic Snap", qty: isItx ? 4 : 3, note: "0 screws — integrated N52 frames" }] : [])
+      ];
+
+      const s8Parts = [
+        { qty: isItx && v.id !== "k7" ? 4 : 2, sku: "K-PANEL-TB", name: "Top & Bottom Perforated Skins", note: "PEI textured surface facing outward" },
+        { qty: isFw5 ? 2 : (isItx && v.h > 310 ? 12 : 4), sku: "K-LATCH-QT", name: "Quick-Release Side Panels + 90° Cam Dials", note: "Drop onto bottom locate-in hooks & twist 90°" }
+      ];
+      if (acc.handle) s8Parts.push({ qty: 1, sku: "K-ACC-HDL", name: "Top Carry Handle", note: "Bolts at Z = ±64 mm top rail pitch" });
+      if (acc.headset) s8Parts.push({ qty: 1, sku: "K-ACC-HOOK", name: "Headset & Cable Hook", note: "+X upper-front corner rail" });
+      if (acc.ssdDock) s8Parts.push({ qty: 1, sku: "K-ACC-DOCK", name: "USB4 NVMe / 2.5\" Dock", note: "+X lower-front corner rail" });
+      if (acc.deskClamp) s8Parts.push({ qty: 1, sku: "K-ACC-DESK", name: "Under-Desk Cradle", note: "Z = ±84 mm top U-hangers" });
+
+      const s8Fasteners = [
+        { label: "M3×6 CSK", qty: topPanelBoltCount, note: "Flush top & bottom panel perimeter screws" },
+        { label: "90° Cam Latch", qty: isFw5 ? 2 : (isItx && v.h > 310 ? 12 : 4), note: "0 screws — tool-less side panels" },
+        ...(acc.handle ? [{ label: "M3×10 CSK", qty: 4, note: "Top carry handle yokes" }] : []),
+        ...(acc.headset ? [{ label: "M3×8 CSK", qty: 2, note: "Headset hook" }] : []),
+        ...(acc.ssdDock ? [{ label: "M3×8 CSK", qty: 2, note: "Side USB4 dock" }] : []),
+        ...(acc.deskClamp ? [{ label: "M3×10 CSK", qty: 4, note: "Under-desk rail anchors (+8× wood)" }] : [])
+      ];
+
+      return [
+        {
+          step: 1, code: "01",
+          title: "Corner Rails & Brass Inserts",
+          subtitle: `${v.name} skeleton · press heat-set inserts before assembly`,
+          tip: "Soldering iron at 210–230°C: seat all M3×5.7 brass inserts flush inside the 8× R6 corner rail lugs before sliding the polarized LEGO T-tongue interlocks together.",
+          cam: { yaw: -0.78, pitch: 0.44, distScale: 1.0 },
+          parts: [
+            { qty: 4, sku: "K-RAIL-F104", name: "Front Corner Rail (104.5 mm)", note: "R6 chamfered profile + female LEGO sockets" },
+            { qty: 4, sku: "K-RAIL-R104", name: "Rear Corner Rail (104.5 mm)", note: "Chamfered male T-tongues" },
+            ...midRailParts,
+            ...midBeltParts,
+            { qty: 4, sku: "SPLICE-CLIP", name: "Accent Splice Lock Collars", note: "Lock corner rail seam alignment" },
+            ...trussParts
+          ],
+          fasteners: [
+            { label: "M3×5.7 Inserts", qty: insertQty, note: "Brass knurled heat-set (press before assembly)" },
+            ...(hasMidTruss ? [{ label: "M3×10 CSK", qty: 4, note: "Lock K-TRUSS-M100 across mid-splices" }] : [])
+          ]
+        },
+        {
+          step: 2, code: "02",
+          title: "Rear Plate, Feet & Spine Tray",
+          subtitle: isItx ? "Bolt rear I/O plate, feet & GPU structural subframe" : "Bolt Framework rear shield, feet & shifted +X tray",
+          tip: isItx
+            ? "Install feet first so the frame sits flat on your bench, bolt the rear endplate, then lock K-TRAY-ITX and the −X GPU subframe together so the chassis squares automatically."
+            : "Bolt K-FOOT-UNI onto the bottom rails first, then square the rear I/O plate and shifted +X Framework tray.",
+          cam: { yaw: -2.42, pitch: 0.34, distScale: 1.02 },
+          parts: s2Parts,
+          fasteners: s2Fasteners
+        },
+        {
+          step: 3, code: "03",
+          title: isItx ? "Motherboard, CPU Cooler & Riser" : "Framework Board & Bonded Cooler",
+          subtitle: isItx ? `Invert ${v.moboShort} (+X) & drape PCIe 5.0 riser` : "Drop in Framework AI Max+ 395 board on 10 mm standoffs",
+          tip: isItx
+            ? "Bench-install CPU, RAM, rear M.2 NVMe, and cooler onto the motherboard BEFORE bolting it inverted onto the 4× standoffs; inspect rear M.2 via the 104×98 mm spine cutout anytime."
+            : "Leave 10 mm standoff clearance behind the PCB for Tool-less rear M.2 NVMe access.",
+          cam: { yaw: 0.92, pitch: 0.28, distScale: 0.94 },
+          parts: s3Parts,
+          fasteners: s3Fasteners
+        },
+        {
+          step: 4, code: "04",
+          title: "PSU & Modular Wiring Harness",
+          subtitle: isItx ? `${v.psuLabel} + pre-routed silicone cables` : `${v.psuLabel} + rear AC flange`,
+          tip: "Pre-plug the 24-pin ATX, 8-pin EPS, and 12V-2x6 cables into the PSU outside the case, slide the PSU in with fan oriented down ↓ (ITX), then bolt through the rear plate.",
+          cam: { yaw: -2.52, pitch: 0.14, distScale: 0.96 },
+          parts: s4Parts,
+          fasteners: s4Fasteners
+        },
+        {
+          step: 5, code: "05",
+          title: isItx ? "GPU Seating & Rear Slot Lock" : "120 mm Intake Duct & PCIe x4",
+          subtitle: isItx ? `${v.gpuReal ? v.gpuReal.shortPin : "GPU"} seated on TPU cradle` : "Clip 120×25 intake shroud onto bonded copper heatsink",
+          tip: isItx
+            ? "Seat the GPU firmly into the −X TPU cradle and PCIe 5.0 riser click-latch, then slide K-GPU-LOCK over the PCIe bracket ears."
+            : "Press duct_120_intake flush against the −X panel so 100% of cool ambient air washes the bonded heatsink.",
+          cam: { yaw: -1.18, pitch: 0.22, distScale: 0.95 },
+          parts: s5Parts,
+          fasteners: s5Fasteners
+        },
+        {
+          step: 6, code: "06",
+          title: "Internal Fan / Rad Bracket",
+          subtitle: isAio ? "Pre-assemble 360 rad + fans on K-FAN-BRK outside case" : "Bolt removable K-FAN-BRK carrier inside top rails",
+          tip: "Mount all top fans / 360 radiator onto K-FAN-BRK on your desk first, drop the whole assembly inside the top rails, and fasten the rail bolts — keeping the outer top skin screw-free.",
+          cam: { yaw: -0.68, pitch: 0.72, distScale: 1.0 },
+          parts: s6Parts,
+          fasteners: s6Fasteners
+        },
+        {
+          step: 7, code: "07",
+          title: "Blind Front Panel & Filters",
+          subtitle: "Zero visible front screw heads · connect I/O before closing",
+          tip: "Connect internal USB-C Key-A and F_PANEL cables first, hold the front fascia flush, and drive M3×8 CSK screws forward (+Z) from INSIDE the front plenum.",
+          cam: { yaw: 0.36, pitch: 0.20, distScale: 0.95 },
+          parts: s7Parts,
+          fasteners: s7Fasteners
+        },
+        {
+          step: 8, code: "08",
+          title: "Outer Panels & Quarter-Turn Latches",
+          subtitle: "Finish top/bottom skins, snap side doors & mount add-ons",
+          tip: "Seat top & bottom perforated skins flush, drop side doors onto the lower locate-in hooks, and rotate each top cam dial 90° to lock.",
+          cam: { yaw: -0.72, pitch: 0.40, distScale: 1.0 },
+          parts: s8Parts,
+          fasteners: s8Fasteners
+        }
+      ];
+    }
+
+    // =========================================================================
     // 5. WEBGL1 CONTEXT & RENDER LOOP (skipped cleanly in headless Node test)
     // =========================================================================
     if (typeof window === "undefined") {
@@ -6058,6 +7353,15 @@
         MATERIAL_FINISHES,
         ZONE_SWATCHES,
         resolveMaterialRoleColor,
+        isSharedModuleActive,
+        getActiveSharedModules,
+        getMountedAccessories,
+        getExportFileBase,
+        buildSpecPayload,
+        buildSummaryMarkdown,
+        ASSEMBLY_STAGE_COUNT,
+        getPartAssemblyStage,
+        getAssemblyManualSteps,
         buildKansoScene,
         getSubassemblies,
         computeThermalModel,
@@ -6283,15 +7587,18 @@
       return { isLight, fg, muted, primary, border };
     }
 
-    function getPartTransform(part, explodeT, orientRot) {
+    function getPartTransform(part, explodeT, orientRot, extraOffset = null) {
       const e = explodeT;
-      const ex = part.explodeVec[0] * e;
-      const ey = part.explodeVec[1] * e;
-      const ez = part.explodeVec[2] * e;
+      const dx = extraOffset ? extraOffset[0] : 0;
+      const dy = extraOffset ? extraOffset[1] : 0;
+      const dz = extraOffset ? extraOffset[2] : 0;
+      const ex = part.explodeVec[0] * e + dx;
+      const ey = part.explodeVec[1] * e + dy;
+      const ez = part.explodeVec[2] * e + dz;
       if (part.group === "feet" && state.orientation === "horizontal") {
         const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform);
         const rotFeet = mat4RotateZ(Math.PI / 2);
-        const exMat = mat4Translate(-ey, 0, ez);
+        const exMat = mat4Translate(-ey, dx, ez);
         return mat4Mul(orientRot, mat4Mul(exMat, mat4Mul(mat4Translate(v.w / 2, 0, 0), mat4Mul(rotFeet, mat4Translate(0, v.h / 2, 0)))));
       }
       const mTranslate = mat4Translate(ex, ey, ez);
@@ -6452,11 +7759,28 @@
       const dt = Math.min(0.05, Math.max(0.001, (tNow - lastFrameMs) / 1000));
       lastFrameMs = tNow;
 
-      const simActive = state.sim.mode !== "off";
-      const airflowActive = state.sim.mode === "airflow" || state.sim.mode === "thermal";
-      const thermalActive = state.sim.mode === "thermal";
-      const structActive = state.sim.mode === "structural";
+      const asmActive = !!state.assembly.active;
+      const simActive = !asmActive && state.sim.mode !== "off";
+      const airflowActive = !asmActive && (state.sim.mode === "airflow" || state.sim.mode === "thermal");
+      const thermalActive = !asmActive && state.sim.mode === "thermal";
+      const structActive = !asmActive && state.sim.mode === "structural";
       const fieldMode = thermalActive ? "thermal" : (structActive ? "structural" : "off");
+      if (asmActive) {
+        if (state.assembly.progress < 1) {
+          state.assembly.progress = Math.min(1, state.assembly.progress + dt / 0.92);
+        } else if (state.assembly.playing) {
+          state.assembly.holdTimer += dt;
+          if (state.assembly.holdTimer >= state.assembly.holdSec) {
+            if (state.assembly.step < ASSEMBLY_STAGE_COUNT) {
+              setAssemblyStep(state.assembly.step + 1, { fromAutoPlay: true });
+            } else {
+              state.assembly.playing = false;
+              state.assembly.holdTimer = 0;
+              syncAssemblyUI();
+            }
+          }
+        }
+      }
       const fansSpinning = !state.sim.paused && (state.layers.hardware || !!state.accessories.cpuAio120);
       if (airflowActive && !state.sim.paused) {
         const rpmScale = 0.45 + 1.15 * (state.sim.fanRpm / 100);
@@ -6551,29 +7875,59 @@
         const item = glBuffers[i];
         const part = item.part;
         if (part.id === "rigid_brace_rebar" && !state.struct.tieRod) continue;
+        if (part.id === "gpu_struct_bracket" && !state.struct.gpuStruct) continue;
+        if (part.id === "gpu_struct_rebar" && (!state.struct.gpuStruct || !state.struct.tieRod)) continue;
+        if (part.id === "gpu_sag_bracket" && state.struct.gpuStruct) continue;
+        if (part.id === "screws_gpu_struct" && !state.struct.gpuStruct) continue;
+        if (part.id === "screws_gpu_sag" && state.struct.gpuStruct) continue;
         if (cpuAioActive && (part.id === "hw_cpu_cooler_copper" || part.id.startsWith("hw_cpu_fan_"))) continue;
         if (part.accKey) {
           if (!state.accessories[part.accKey]) continue;
+          if (part.layer === "fasteners" && !state.layers.fasteners) continue;
         } else if (!state.layers[part.layer]) {
           continue;
         }
 
+        let extraOffset = null;
+        let fadeAlpha = 1.0;
+        let forceFocus = false;
+        if (asmActive) {
+          const pStage = getPartAssemblyStage(part, v);
+          if (pStage > state.assembly.step) continue;
+          if (pStage === state.assembly.step) {
+            const pProg = clamp01(state.assembly.progress);
+            const ease = 1 - Math.pow(1 - pProg, 3);
+            const flyT = 1 - ease;
+            const ev = part.explodeVec;
+            const hasEv = ev && (ev[0] !== 0 || ev[1] !== 0 || ev[2] !== 0);
+            const fx = hasEv ? ev[0] : 0;
+            const fy = hasEv ? ev[1] : 34;
+            const fz = hasEv ? ev[2] : 0;
+            extraOffset = [fx * flyT * 1.45, fy * flyT * 1.45, fz * flyT * 1.45];
+            fadeAlpha = Math.min(1.0, pProg / 0.25);
+            forceFocus = !!state.assembly.highlightCurrent;
+          }
+        }
+
         let hMode = "normal";
-        if (state.focus !== "all") {
+        if (asmActive) {
+          if (forceFocus) hMode = "focus";
+        } else if (state.focus !== "all") {
           hMode = part.group === state.focus || (state.focus === "accents" && part.group === "feet") ? "focus" : "dim";
         }
 
         const isXrayPanel = xrayActive && part.layer === "panels" && !part.solidInXray;
-        if (isXrayPanel || (part.alpha < 0.95 && part.layer !== "panels") || hMode === "dim") {
-          const tAlpha = isXrayPanel
+        if (isXrayPanel || (part.alpha < 0.95 && part.layer !== "panels") || hMode === "dim" || fadeAlpha < 0.99) {
+          const baseAlpha = isXrayPanel
             ? (simActive ? Math.min(part.alpha, 0.20) : part.alpha)
             : (part.alpha < 0.95 && part.layer !== "panels")
             ? (hMode === "dim" ? 0.16 : part.alpha)
-            : 0.25;
-          translucentQueue.push({ item, hMode, alpha: tAlpha });
+            : (hMode === "dim" ? 0.25 : 1.0);
+          const tAlpha = Math.max(0.02, baseAlpha * fadeAlpha);
+          translucentQueue.push({ item, hMode, alpha: tAlpha, extraOffset });
           continue;
         }
-        const mModel = getPartTransform(part, explodeT, orientRot);
+        const mModel = getPartTransform(part, explodeT, orientRot, extraOffset);
         drawPartItem(item, mModel, vp, 1.0, hMode, explodeT, fieldMode);
       }
 
@@ -6583,7 +7937,7 @@
         gl.depthMask(false);
         for (let i = 0; i < translucentQueue.length; i++) {
           const q = translucentQueue[i];
-          const mModel = getPartTransform(q.item.part, explodeT, orientRot);
+          const mModel = getPartTransform(q.item.part, explodeT, orientRot, q.extraOffset || null);
           drawPartItem(q.item, mModel, vp, q.alpha, q.hMode, explodeT, fieldMode);
         }
         gl.depthMask(true);
@@ -6842,41 +8196,43 @@
         }
       }
 
-      const dispW = state.orientation === "vertical" ? v.w : v.h;
-      const dispH = state.orientation === "vertical" ? v.h : v.w;
-      const cpuPlatTag = v.family === "itx" ? (v.cpuPlatform === "intel" ? " · Intel" : " · AMD") : "";
-      let dimText = `${v.name} (${v.volume}) · ${dispW} × ${dispH} × ${v.l} mm${cpuPlatTag}`;
-      ctx2d.font = "600 12px ui-monospace, SFMono-Regular, Menlo, monospace";
-      const tw = ctx2d.measureText(dimText).width;
-      const bx = 12, by = 12, bw = tw + 20, bh = 28;
-      ctx2d.fillStyle = theme.isLight ? "rgba(255,255,255,0.88)" : "rgba(24,24,27,0.86)";
-      ctx2d.strokeStyle = theme.border;
-      ctx2d.lineWidth = 1;
-      ctx2d.beginPath();
-      ctx2d.roundRect(bx, by, bw, bh, 8);
-      ctx2d.fill();
-      ctx2d.stroke();
-      ctx2d.fillStyle = theme.fg;
-      ctx2d.textBaseline = "middle";
-      ctx2d.fillText(dimText, bx + 10, by + bh / 2);
+      if (!asmActive) {
+        const dispW = state.orientation === "vertical" ? v.w : v.h;
+        const dispH = state.orientation === "vertical" ? v.h : v.w;
+        const cpuPlatTag = v.family === "itx" ? (v.cpuPlatform === "intel" ? " · Intel" : " · AMD") : "";
+        let dimText = `${v.name} (${v.volume}) · ${dispW} × ${dispH} × ${v.l} mm${cpuPlatTag}`;
+        ctx2d.font = "600 12px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const tw = ctx2d.measureText(dimText).width;
+        const bx = 12, by = 12, bw = tw + 20, bh = 28;
+        ctx2d.fillStyle = theme.isLight ? "rgba(255,255,255,0.88)" : "rgba(24,24,27,0.86)";
+        ctx2d.strokeStyle = theme.border;
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath();
+        ctx2d.roundRect(bx, by, bw, bh, 8);
+        ctx2d.fill();
+        ctx2d.stroke();
+        ctx2d.fillStyle = theme.fg;
+        ctx2d.textBaseline = "middle";
+        ctx2d.fillText(dimText, bx + 10, by + bh / 2);
 
-      if (state.focus !== "all") {
-        const sub = getSubassemblies(state.variant, state.psuMode, state.spinePos, {
-          accessories: state.accessories,
-          filters: !!state.layers.filters,
-          cpuPlatform: state.cpuPlatform
-        }).find((s) => s.id === state.focus);
-        if (sub) {
-          const fText = `Focus: ${sub.label}`;
-          const fw = ctx2d.measureText(fText).width + 20;
-          ctx2d.fillStyle = theme.isLight ? "rgba(254,243,199,0.94)" : "rgba(120,53,15,0.88)";
-          ctx2d.strokeStyle = theme.primary;
-          ctx2d.beginPath();
-          ctx2d.roundRect(bx, by + 34, fw, 26, 8);
-          ctx2d.fill();
-          ctx2d.stroke();
-          ctx2d.fillStyle = theme.fg;
-          ctx2d.fillText(fText, bx + 10, by + 34 + 13);
+        if (state.focus !== "all") {
+          const sub = getSubassemblies(state.variant, state.psuMode, state.spinePos, {
+            accessories: state.accessories,
+            filters: !!state.layers.filters,
+            cpuPlatform: state.cpuPlatform
+          }).find((s) => s.id === state.focus);
+          if (sub) {
+            const fText = `Focus: ${sub.label}`;
+            const fw = ctx2d.measureText(fText).width + 20;
+            ctx2d.fillStyle = theme.isLight ? "rgba(254,243,199,0.94)" : "rgba(120,53,15,0.88)";
+            ctx2d.strokeStyle = theme.primary;
+            ctx2d.beginPath();
+            ctx2d.roundRect(bx, by + 34, fw, 26, 8);
+            ctx2d.fill();
+            ctx2d.stroke();
+            ctx2d.fillStyle = theme.fg;
+            ctx2d.fillText(fText, bx + 10, by + 34 + 13);
+          }
         }
       }
 
@@ -6913,7 +8269,7 @@
       }
 
       // Bottom-right Compact Modular PSU Wiring Legend when PSU Wiring is visible
-      if (state.layers.wiring) {
+      if (state.layers.wiring && (!asmActive || state.assembly.step >= 4)) {
         const items = v.family === "fw"
           ? [
               { label: "24-pin ATX", col: PALETTE.CABLE_ATX },
@@ -6955,6 +8311,37 @@
         }
       }
 
+      if (asmActive) {
+        const asmList = getAssemblyManualSteps(state);
+        const curAsm = asmList[Math.max(0, Math.min(ASSEMBLY_STAGE_COUNT - 1, state.assembly.step - 1))];
+        const pillTitle = `STEP ${curAsm.code} / 0${ASSEMBLY_STAGE_COUNT} · ${curAsm.title}`;
+        ctx2d.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const tw = ctx2d.measureText(pillTitle).width;
+        const bx = 12, by = 12;
+        const bw = Math.min(cw - 24, Math.max(180, tw + 24));
+        const bh = 38;
+        ctx2d.fillStyle = theme.isLight ? "rgba(255,255,255,0.92)" : "rgba(24,24,27,0.88)";
+        ctx2d.strokeStyle = "#f59e0b";
+        ctx2d.lineWidth = 1.2;
+        ctx2d.beginPath();
+        ctx2d.roundRect(bx, by, bw, bh, 8);
+        ctx2d.fill();
+        ctx2d.stroke();
+
+        ctx2d.fillStyle = theme.fg;
+        ctx2d.textBaseline = "middle";
+        ctx2d.fillText(pillTitle, bx + 10, by + 13);
+
+        const barW = (bw - 20 - (ASSEMBLY_STAGE_COUNT - 1) * 3) / ASSEMBLY_STAGE_COUNT;
+        for (let s = 1; s <= ASSEMBLY_STAGE_COUNT; s++) {
+          const sx = bx + 10 + (s - 1) * (barW + 3);
+          ctx2d.fillStyle = s < state.assembly.step
+            ? "#10b981"
+            : (s === state.assembly.step ? "#f59e0b" : (theme.isLight ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.14)"));
+          ctx2d.fillRect(sx, by + 26, Math.max(4, barW), 4);
+        }
+      }
+
       ctx2d.restore();
 
       const moving =
@@ -6963,8 +8350,9 @@
         Math.abs(cam.targetDist - cam.dist) > 0.2 ||
         Math.abs(cam.targetPanX - cam.panX) > 0.1 ||
         Math.abs(cam.targetPanY - cam.panY) > 0.1;
+      const asmAnimating = asmActive && (state.assembly.progress < 1 || state.assembly.playing);
       rafId = 0;
-      if (moving || fansSpinning || (airflowActive && !state.sim.paused) || state.ledMode !== "off") {
+      if (moving || asmAnimating || fansSpinning || (airflowActive && !state.sim.paused) || state.ledMode !== "off") {
         rafId = requestAnimationFrame(render);
       }
     }
@@ -7078,20 +8466,28 @@
         desc: "Evaluate chimney cooling capacity, temperatures, and structural rigidity."
       },
       {
-        id: "cad",
+        id: "assembly",
         num: 5,
+        label: "Assembly",
+        title: "IKEA 3D Assembly Manual",
+        desc: "Progressive 8-step 3D build guide with per-step parts, screws, and auto-play."
+      },
+      {
+        id: "cad",
+        num: 6,
         label: "CAD & DFAM",
         title: "CAD Layers & DFAM Inspector",
         desc: "Control exploded assembly, layer visibility, and per-part print orientation."
       },
       {
         id: "bom",
-        num: 6,
+        num: 7,
         label: "Specs & BOM",
         title: "Specifications & Hardware BOM",
-        desc: "Review envelope clearances, mounted accessories, and full hardware BOM."
+        desc: "Review build summary, clearances, hardware BOM, and export spec or summary."
       }
     ];
+    let lastNonAssemblyStep = "chassis";
 
     function syncExplodeUI() {
       const slider = document.getElementById("explodeSlider");
@@ -7143,8 +8539,9 @@
       }
       if (nextBtn) {
         const isLast = idx >= STEPS.length - 1;
-        nextBtn.disabled = isLast;
-        nextBtn.textContent = isLast ? "Complete" : `Next: ${STEPS[idx + 1].label} →`;
+        nextBtn.disabled = false;
+        nextBtn.textContent = isLast ? "Export Spec ↓" : `Next: ${STEPS[idx + 1].label} →`;
+        nextBtn.title = isLast ? "Download structured Build Spec (.json)" : "";
       }
 
       document.querySelectorAll("[data-step-panel]").forEach((panel) => {
@@ -7199,6 +8596,13 @@
         subSim.textContent = simLabels[state.sim.mode] || "CAD";
       }
 
+      const subAsm = document.getElementById("stepSub-assembly");
+      if (subAsm) {
+        subAsm.textContent = state.assembly.active
+          ? `Step ${state.assembly.step}/${ASSEMBLY_STAGE_COUNT}${state.assembly.playing ? " · Play" : ""}`
+          : "Manual 1–8";
+      }
+
       const subCad = document.getElementById("stepSub-cad");
       if (subCad) {
         const totalLayers = LAYER_DEFS.length;
@@ -7210,15 +8614,315 @@
       if (subBom) {
         const effRealParts = getEffectiveRealParts(v, {
           accessories: state.accessories,
-          filters: !!state.layers.filters
+          filters: !!state.layers.filters,
+          gpuStruct: !!state.struct.gpuStruct
         });
         subBom.textContent = `${effRealParts.length} Parts`;
+      }
+
+      syncAssemblyUI();
+      syncBuildSummaryUI();
+    }
+
+    function applyAssemblyStageCamera(stepObj) {
+      if (!stepObj || !stepObj.cam) return;
+      const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform);
+      const baseDist = v.camDist + (v.useAtx ? 20 : 0);
+      state.cam.targetYaw = stepObj.cam.yaw;
+      state.cam.targetPitch = stepObj.cam.pitch;
+      state.cam.targetDist = baseDist * (stepObj.cam.distScale || 1.0);
+      state.cam.targetPanX = 0;
+      state.cam.targetPanY = 0;
+    }
+
+    function setAssemblyStep(stepNum, opts = {}) {
+      const clamped = Math.max(1, Math.min(ASSEMBLY_STAGE_COUNT, Number(stepNum) || 1));
+      state.assembly.step = clamped;
+      state.assembly.progress = 0;
+      state.assembly.holdTimer = 0;
+      state.assembly.active = true;
+      if (state.assembly.autoCam && opts.moveCam !== false) {
+        const steps = getAssemblyManualSteps(state);
+        applyAssemblyStageCamera(steps[clamped - 1]);
+      }
+      syncAssemblyUI();
+      const subAsm = document.getElementById("stepSub-assembly");
+      if (subAsm) {
+        subAsm.textContent = `Step ${state.assembly.step}/${ASSEMBLY_STAGE_COUNT}${state.assembly.playing ? " · Play" : ""}`;
+      }
+      scheduleRender();
+    }
+
+    function syncAssemblyUI() {
+      const steps = getAssemblyManualSteps(state);
+      const curIdx = Math.max(0, Math.min(ASSEMBLY_STAGE_COUNT - 1, (state.assembly.step || 1) - 1));
+      const cur = steps[curIdx];
+      const escAsm = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+      const manualBtn = document.getElementById("viewportManualBtn");
+      if (manualBtn) {
+        const on = state.activeStep === "assembly" || !!state.assembly.active;
+        manualBtn.className = on
+          ? "px-2 py-1 text-xs font-semibold rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
+          : "px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors";
+        manualBtn.textContent = state.assembly.active ? `Manual ${cur.step}/8` : "Manual 1–8";
+      }
+
+      const subAsm = document.getElementById("stepSub-assembly");
+      if (subAsm) {
+        subAsm.textContent = state.assembly.active
+          ? `Step ${cur.step}/${ASSEMBLY_STAGE_COUNT}${state.assembly.playing ? " · Play" : ""}`
+          : "Manual 1–8";
+      }
+
+      const badgeEl = document.getElementById("asmStepBadge");
+      const titleEl = document.getElementById("asmStepTitle");
+      const subEl = document.getElementById("asmStepSubtitle");
+      const modeBtn = document.getElementById("asmModeToggleBtn");
+      const stageBtnsEl = document.getElementById("asmStageBtns");
+      const prevBtn = document.getElementById("asmPrevBtn");
+      const nextBtn = document.getElementById("asmNextBtn");
+      const playBtn = document.getElementById("asmPlayBtn");
+      const autoCamChk = document.getElementById("asmAutoCamChk");
+      const highlightChk = document.getElementById("asmHighlightChk");
+      const fastSumEl = document.getElementById("asmFastenersSummary");
+      const fastGridEl = document.getElementById("asmFastenersGrid");
+      const partsCountEl = document.getElementById("asmPartsCount");
+      const partsListEl = document.getElementById("asmPartsList");
+      const tipEl = document.getElementById("asmStepTip");
+
+      if (!badgeEl) return;
+
+      badgeEl.textContent = cur.code;
+      if (titleEl) titleEl.textContent = cur.title;
+      if (subEl) subEl.textContent = `Step ${cur.step} of ${ASSEMBLY_STAGE_COUNT} · ${cur.subtitle}`;
+      if (modeBtn) {
+        modeBtn.textContent = state.assembly.active ? "Manual: ON" : "Full Case";
+        modeBtn.className = state.assembly.active
+          ? "px-2 py-1 text-[11px] font-mono font-semibold rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors shrink-0"
+          : "px-2 py-1 text-[11px] font-mono rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors shrink-0";
+      }
+
+      if (stageBtnsEl) {
+        stageBtnsEl.innerHTML = steps.map((stItem) => {
+          const isCur = stItem.step === cur.step;
+          const isDone = stItem.step < cur.step;
+          return `
+            <button data-asm-step="${stItem.step}" title="Step ${stItem.code}: ${escAsm(stItem.title)}" class="py-1 text-xs font-mono font-semibold rounded-md border transition-colors ${
+              isCur
+                ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
+                : isDone
+                ? "border-emerald-500/40 bg-emerald-500/10 text-[var(--foreground)] hover:border-[var(--primary)]"
+                : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]"
+            }">${stItem.step}</button>
+          `;
+        }).join("");
+        stageBtnsEl.querySelectorAll("button[data-asm-step]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.assembly.playing = false;
+            setAssemblyStep(Number(btn.dataset.asmStep));
+          });
+        });
+      }
+
+      if (prevBtn) prevBtn.disabled = cur.step <= 1;
+      if (nextBtn) nextBtn.disabled = cur.step >= ASSEMBLY_STAGE_COUNT;
+      if (playBtn) {
+        playBtn.textContent = state.assembly.playing
+          ? "⏸ Pause"
+          : (cur.step >= ASSEMBLY_STAGE_COUNT ? "↺ Play 1→8" : "▶ Auto-Play");
+      }
+      if (autoCamChk) autoCamChk.checked = !!state.assembly.autoCam;
+      if (highlightChk) highlightChk.checked = !!state.assembly.highlightCurrent;
+
+      const totalFasteners = cur.fasteners.reduce((sum, f) => sum + (Number(f.qty) || 0), 0);
+      if (fastSumEl) fastSumEl.textContent = totalFasteners > 0 ? `${totalFasteners} Fasteners` : "Tool-less";
+      if (fastGridEl) {
+        fastGridEl.innerHTML = cur.fasteners.map((f) => `
+          <div class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-col gap-0.5 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-semibold text-[var(--foreground)] truncate">${escAsm(f.label)}</span>
+              <span class="font-mono font-bold text-[11px] px-1.5 py-0.2 rounded bg-[var(--card)] border border-[var(--border)] shrink-0">${f.qty}×</span>
+            </div>
+            <span class="text-[11px] text-[var(--muted-foreground)] truncate" title="${escAsm(f.note)}">${escAsm(f.note)}</span>
+          </div>
+        `).join("");
+      }
+
+      const totalPartQty = cur.parts.reduce((sum, p) => sum + (Number(p.qty) || 1), 0);
+      if (partsCountEl) partsCountEl.textContent = `${totalPartQty} pcs`;
+      if (partsListEl) {
+        partsListEl.innerHTML = cur.parts.map((p) => `
+          <div class="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)]/70 flex items-start gap-2 min-w-0">
+            <span class="font-mono font-bold text-xs px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--primary)]/50 text-[var(--foreground)] shrink-0">${p.qty}×</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="font-medium text-[var(--foreground)] truncate">${escAsm(p.name)}</span>
+                <span class="font-mono text-[10px] text-[var(--muted-foreground)] shrink-0">${escAsm(p.sku)}</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)] leading-snug">${escAsm(p.note)}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      if (tipEl) {
+        tipEl.innerHTML = `<span class="font-semibold text-[var(--primary)]">Tip:</span> ${escAsm(cur.tip)}`;
+      }
+    }
+
+    const _exportBtnTimers = new WeakMap();
+    function flashExportButton(btn, tempText, restoreText, guardFn) {
+      if (!btn) return;
+      const prevTimer = _exportBtnTimers.get(btn);
+      if (prevTimer) clearTimeout(prevTimer);
+      btn.textContent = tempText;
+      const tid = setTimeout(() => {
+        _exportBtnTimers.delete(btn);
+        if (!guardFn || guardFn()) btn.textContent = restoreText;
+      }, 1800);
+      _exportBtnTimers.set(btn, tid);
+    }
+
+    function setExportStatus(msg) {
+      const el = document.getElementById("exportStatusMsg");
+      if (el) el.textContent = msg;
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType || "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        try { a.remove(); } catch (_) {}
+        try { URL.revokeObjectURL(url); } catch (_) {}
+      }, 150);
+    }
+
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (_) {
+        ok = false;
+      }
+      ta.remove();
+      return ok;
+    }
+
+    function exportBuildSpec(opts = {}) {
+      const spec = buildSpecPayload(state);
+      const filename = `${getExportFileBase(spec)}-build-spec.json`;
+      downloadTextFile(filename, JSON.stringify(spec, null, 2), "application/json;charset=utf-8");
+      setExportStatus(`Downloaded ${filename}`);
+      flashExportButton(document.getElementById("exportBuildSpecBtn"), "Exported ✓", "Export Spec (.json)");
+      if (opts.flashNextBtn) {
+        flashExportButton(
+          document.getElementById("nextStepBtn"),
+          "Exported ✓",
+          "Export Spec ↓",
+          () => state.activeStep === "bom"
+        );
+      }
+    }
+
+    function exportBuildSummary() {
+      const spec = buildSpecPayload(state);
+      const md = buildSummaryMarkdown(state, spec);
+      const filename = `${getExportFileBase(spec)}-build-summary.md`;
+      downloadTextFile(filename, md, "text/markdown;charset=utf-8");
+      setExportStatus(`Downloaded ${filename}`);
+      flashExportButton(document.getElementById("exportBuildSummaryBtn"), "Saved ✓", "Summary (.md)");
+    }
+
+    async function copyBuildSummary() {
+      const md = buildSummaryMarkdown(state);
+      const ok = await copyTextToClipboard(md);
+      const copyBtn = document.getElementById("copyBuildSummaryBtn");
+      if (ok) {
+        setExportStatus("Build Summary copied to clipboard");
+        flashExportButton(copyBtn, "Copied ✓", "Copy Summary");
+      } else {
+        setExportStatus("Clipboard unavailable — use Summary (.md)");
+        flashExportButton(copyBtn, "Copy failed", "Copy Summary");
+      }
+    }
+
+    function syncBuildSummaryUI() {
+      const highlightsEl = document.getElementById("buildSummaryHighlights");
+      const previewEl = document.getElementById("buildSummaryPreview");
+      if (!highlightsEl && !previewEl) return;
+
+      const spec = buildSpecPayload(state);
+      const ch = spec.chassis;
+      const sty = spec.style;
+      const fe = spec.structure;
+      const th = spec.simulation.thermal;
+      const stRes = spec.simulation.structural;
+
+      if (highlightsEl) {
+        const platTag = ch.family === "itx" ? ` · ${ch.cpuPlatform === "intel" ? "Intel" : "AMD"}` : "";
+        const psuTag = ch.psuMode === "atx" ? "ATX" : (ch.psuMode === "flex_atx" ? "Flex-ATX" : "SFX");
+        const thermVal = th.hasDiscreteGpu
+          ? `GPU ${th.gpuTempC}°C / CPU ${th.cpuTempC}°C · ${th.airflowCfm} CFM`
+          : `APU ${th.cpuTempC}°C · ${th.airflowCfm} CFM`;
+        const cells = [
+          ["Configuration", `${ch.name} (${ch.volume})${platTag} · ${psuTag}`],
+          ["Style & Material", `${sty.presetName} · ${fe.filamentName}`],
+          ["Thermal Peak", thermVal],
+          ["Structural FEA", `SF ${stRes.safetyFactor.toFixed(1)}× · ${stRes.verdict}`]
+        ];
+        highlightsEl.innerHTML = cells.map(([k, val]) => `
+          <div class="flex flex-col min-w-0">
+            <span class="text-xs text-[var(--muted-foreground)]">${k}</span>
+            <span class="text-xs font-medium tabular-nums truncate" title="${String(val).replace(/"/g, "&quot;")}">${val}</span>
+          </div>
+        `).join("");
+      }
+
+      if (previewEl) {
+        previewEl.textContent = buildSummaryMarkdown(state, spec);
       }
     }
 
     function setActiveStep(stepId, opts = {}) {
       if (!STEPS.some((s) => s.id === stepId)) return;
       const changed = state.activeStep !== stepId;
+      if (stepId !== "assembly") {
+        lastNonAssemblyStep = stepId;
+        state.assembly.active = false;
+        state.assembly.playing = false;
+        state.assembly.holdTimer = 0;
+      } else {
+        state.assembly.active = true;
+        if (changed || opts.replay) {
+          state.assembly.progress = 0;
+          state.assembly.holdTimer = 0;
+          if (state.assembly.autoCam && opts.moveCam !== false) {
+            const steps = getAssemblyManualSteps(state);
+            applyAssemblyStageCamera(steps[Math.max(0, state.assembly.step - 1)]);
+          }
+        }
+      }
       state.activeStep = stepId;
       syncStepUI();
       if (changed && !opts.skipScroll) {
@@ -7341,6 +9045,19 @@
       });
 
       document.getElementById("toggleTieRod").checked = !!state.struct.tieRod;
+      const gpuStructChk = document.getElementById("toggleGpuStruct");
+      const gpuStructWrap = document.getElementById("gpuStructToggleWrap");
+      if (gpuStructChk) {
+        const isItx = v.family === "itx";
+        gpuStructChk.checked = isItx && state.struct.gpuStruct !== false;
+        gpuStructChk.disabled = !isItx;
+        if (gpuStructWrap) {
+          gpuStructWrap.classList.toggle("opacity-50", !isItx);
+          gpuStructWrap.title = isItx
+            ? "Load-bearing -X I-beam + mid-belt/spine crossmember + GPU cradle"
+            : "ITX discrete-GPU chassis only (K7/K9/K11/K-AIO)";
+        }
+      }
       document.getElementById("structSpliceBadge").textContent = st.nSplices > 0
         ? `${st.nSplices}× K-RAIL-M100`
         : "Unibody Rail (0 Splice)";
@@ -7394,6 +9111,11 @@
           </span>
         </div>
       `).join("");
+
+      if (!precomputedThermal) {
+        syncAssemblyUI();
+        syncBuildSummaryUI();
+      }
     }
 
     function selectVariant(variantKey) {
@@ -7447,15 +9169,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 pt-1">
           ${SHARED_MODULES.map((m) => {
-            const used = m.sku === "K-END-146"
-              ? (v.family === "itx" && v.w === 146)
-              : m.sku === "K-END-166"
-              ? (v.family === "itx" && v.w >= 166)
-              : m.sku === "K-ATX-KIT"
-              ? !!v.useAtx
-              : m.sku === "K-SPINE-3POS"
-              ? !!v.supportsSpine
-              : m.fits.includes(state.variant);
+            const used = isSharedModuleActive(m, v, state);
             return `
               <div class="px-2.5 py-1.5 rounded-lg border ${
                 used
@@ -7714,6 +9428,7 @@
       const subs = getSubassemblies(state.variant, state.psuMode, state.spinePos, {
         accessories: state.accessories,
         filters: !!state.layers.filters,
+        gpuStruct: !!state.struct.gpuStruct,
         cpuPlatform: state.cpuPlatform
       });
 
@@ -7741,7 +9456,7 @@
         const dimIntel = b.dataset.cpu === "intel" && !v.supportsIntel;
         b.title = dimIntel
           ? "FW5/FW7 use AMD AI Max+ 395 APU — switches to Kanso 7 ITX"
-          : (b.dataset.cpu === "intel" ? "Intel LGA1851 (Core Ultra + Z890-I)" : "AMD AM5 (Ryzen + B650E-I)");
+          : (b.dataset.cpu === "intel" ? "Intel LGA1851 (Core Ultra + Z890-I)" : "AMD AM5 (Ryzen + X870-I)");
         b.className = active
           ? "flex-1 px-2 py-1 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
           : `flex-1 px-2 py-1 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors${dimIntel ? " opacity-60" : ""}`;
@@ -7797,7 +9512,8 @@
       `).join("");
       const effRealParts = getEffectiveRealParts(v, {
         accessories: state.accessories,
-        filters: !!state.layers.filters
+        filters: !!state.layers.filters,
+        gpuStruct: !!state.struct.gpuStruct
       });
       document.getElementById("realBomList").innerHTML = effRealParts.map(([role, spec]) => `
         <div class="flex items-baseline justify-between gap-2 min-w-0">
@@ -7964,6 +9680,77 @@
       scheduleRender();
     });
 
+    document.getElementById("viewportManualBtn").addEventListener("click", () => {
+      if (state.activeStep === "assembly") {
+        setActiveStep(lastNonAssemblyStep || "chassis");
+      } else {
+        lastNonAssemblyStep = state.activeStep;
+        setActiveStep("assembly");
+      }
+    });
+
+    document.getElementById("asmPrevBtn").addEventListener("click", () => {
+      state.assembly.playing = false;
+      setAssemblyStep(state.assembly.step - 1);
+    });
+
+    document.getElementById("asmNextBtn").addEventListener("click", () => {
+      state.assembly.playing = false;
+      setAssemblyStep(state.assembly.step + 1);
+    });
+
+    document.getElementById("asmReplayBtn").addEventListener("click", () => {
+      setAssemblyStep(state.assembly.step);
+    });
+
+    document.getElementById("asmPlayBtn").addEventListener("click", () => {
+      if (state.assembly.playing) {
+        state.assembly.playing = false;
+        state.assembly.holdTimer = 0;
+        syncAssemblyUI();
+      } else {
+        state.assembly.playing = true;
+        state.assembly.active = true;
+        if (state.assembly.step >= ASSEMBLY_STAGE_COUNT) {
+          setAssemblyStep(1);
+        } else {
+          if (state.assembly.progress >= 1) {
+            state.assembly.progress = 0;
+            state.assembly.holdTimer = 0;
+          }
+          syncAssemblyUI();
+        }
+      }
+      scheduleRender();
+    });
+
+    document.getElementById("asmModeToggleBtn").addEventListener("click", () => {
+      state.assembly.active = !state.assembly.active;
+      if (state.assembly.active) {
+        state.assembly.progress = 0;
+        state.assembly.holdTimer = 0;
+      } else {
+        state.assembly.playing = false;
+        state.assembly.holdTimer = 0;
+      }
+      syncAssemblyUI();
+      scheduleRender();
+    });
+
+    document.getElementById("asmAutoCamChk").addEventListener("change", (e) => {
+      state.assembly.autoCam = e.target.checked;
+      if (state.assembly.autoCam && state.assembly.active) {
+        const steps = getAssemblyManualSteps(state);
+        applyAssemblyStageCamera(steps[Math.max(0, state.assembly.step - 1)]);
+        scheduleRender();
+      }
+    });
+
+    document.getElementById("asmHighlightChk").addEventListener("change", (e) => {
+      state.assembly.highlightCurrent = e.target.checked;
+      scheduleRender();
+    });
+
     document.querySelectorAll(".cam-btn").forEach((b) => {
       b.addEventListener("click", () => setCameraPreset(b.dataset.cam));
     });
@@ -7993,8 +9780,16 @@
 
     document.getElementById("nextStepBtn").addEventListener("click", () => {
       const idx = STEPS.findIndex((s) => s.id === state.activeStep);
-      if (idx >= 0 && idx < STEPS.length - 1) setActiveStep(STEPS[idx + 1].id);
+      if (idx >= 0 && idx < STEPS.length - 1) {
+        setActiveStep(STEPS[idx + 1].id);
+      } else if (idx === STEPS.length - 1) {
+        exportBuildSpec({ flashNextBtn: true });
+      }
     });
+
+    document.getElementById("exportBuildSpecBtn").addEventListener("click", () => exportBuildSpec());
+    document.getElementById("exportBuildSummaryBtn").addEventListener("click", () => exportBuildSummary());
+    document.getElementById("copyBuildSummaryBtn").addEventListener("click", () => copyBuildSummary());
 
     document.getElementById("bomGoAccBtn").addEventListener("click", () => {
       setActiveStep("accessories");
@@ -8108,6 +9903,12 @@
       scheduleRender();
     });
 
+    document.getElementById("toggleGpuStruct").addEventListener("change", (e) => {
+      state.struct.gpuStruct = e.target.checked;
+      syncUI();
+      scheduleRender();
+    });
+
     document.getElementById("toggleStructView").addEventListener("click", () => {
       state.sim.mode = state.sim.mode === "structural" ? "thermal" : "structural";
       state.simSubTab = state.sim.mode === "structural" ? "structural" : "thermal";
@@ -8175,6 +9976,15 @@
       const hashMatch = /^#step=([a-z]+)$/i.exec(window.location.hash || "");
       if (hashMatch && STEPS.some((s) => s.id === hashMatch[1].toLowerCase())) {
         state.activeStep = hashMatch[1].toLowerCase();
+        if (state.activeStep === "assembly") {
+          state.assembly.active = true;
+          state.assembly.progress = 0;
+          state.assembly.holdTimer = 0;
+          if (state.assembly.autoCam) {
+            const initSteps = getAssemblyManualSteps(state);
+            applyAssemblyStageCamera(initSteps[0]);
+          }
+        }
       }
     } catch (_) {}
 
