@@ -33,330 +33,484 @@
     body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
     canvas { touch-action: none; }
     input[type="range"] { cursor: pointer; }
+    .step-scroll, .stepper-scroll { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+    .step-scroll::-webkit-scrollbar { width: 6px; }
+    .stepper-scroll::-webkit-scrollbar { height: 5px; }
+    .step-scroll::-webkit-scrollbar-track, .stepper-scroll::-webkit-scrollbar-track { background: transparent; }
+    .step-scroll::-webkit-scrollbar-thumb, .stepper-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
-  <div class="max-w-[1440px] mx-auto p-3 sm:p-4 flex flex-col gap-3">
-    <!-- Top Compact Toolbar -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-2.5">
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen lg:h-screen lg:overflow-hidden">
+  <div class="max-w-[1600px] w-full mx-auto p-2.5 sm:p-3 flex flex-col gap-2.5 min-h-screen lg:h-full">
+    <!-- Top Compact Header + 6-Step Navigator -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3 flex flex-col gap-2.5 shrink-0">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-3 h-3 rounded-sm bg-[var(--primary)] shrink-0"></div>
           <div class="min-w-0">
-            <h1 class="text-sm font-semibold tracking-tight truncate">Kanso Modular SFF ITX &amp; Framework AI Max — Unified Platform &amp; Accessories</h1>
-            <p class="text-xs text-[var(--muted-foreground)] truncate">Uniform Modular Scaling (126 FW · 146 Air ITX · 166 AIO Base · L=218/318/418) · K7/K9/K11 + K-AIO + FW5/FW7</p>
+            <h1 class="text-sm font-semibold tracking-tight truncate">Kanso v2 · 3D CAD Explorer</h1>
+            <p class="text-[11px] text-[var(--muted-foreground)] truncate">Modular SFF Platform · 126 FW · 146 Air ITX · 166 AIO Base</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <div id="variantBtns" class="flex flex-wrap items-center gap-1.5">
-            <div class="inline-flex items-center rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
-              <span class="px-1.5 text-xs text-[var(--muted-foreground)] select-none hidden md:inline">ITX</span>
-              <button data-variant="k7" class="px-2 py-1 text-xs font-medium rounded-md transition-colors">K7 · 9.5L</button>
-              <button data-variant="k9" class="px-2 py-1 text-xs font-medium rounded-md transition-colors">K9 · 13.8L</button>
-              <button data-variant="k11" class="px-2 py-1 text-xs font-medium rounded-md transition-colors">K11 · 18.2L</button>
-              <button data-variant="kaio" class="px-2 py-1 text-xs font-medium rounded-md transition-colors">K-AIO · 23.2L</button>
-            </div>
-            <div class="inline-flex items-center rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
-              <span class="px-1.5 text-xs text-[var(--muted-foreground)] select-none hidden md:inline">FW AI Max</span>
-              <button data-variant="fw5" class="px-2 py-1 text-xs font-medium rounded-md transition-colors">FW5 · 6.0L</button>
-              <button data-variant="fw7" class="px-2 py-1 text-xs font-medium rounded-md transition-colors">FW7 · 7.0L</button>
-            </div>
-          </div>
+          <span id="activeBuildSummary" class="text-[11px] font-mono px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] truncate max-w-[320px] sm:max-w-none">Kanso AIO · 23.2 L</span>
           <button id="themeToggleBtn" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors" title="Toggle Light/Dark theme">Light</button>
-          <button id="mobileControlsToggle" class="sm:hidden px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
-            Controls
-          </button>
         </div>
       </div>
 
-      <!-- Secondary Compact Control Row (collapsible on <640px) -->
-      <div id="toolbarSecondary" class="hidden sm:flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--card-border)]">
-        <div class="flex flex-wrap items-center gap-4">
-          <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
-            <span>Explode</span>
-            <input id="explodeSlider" type="range" min="0" max="100" value="0" class="w-28 sm:w-36 accent-[var(--primary)]" />
-            <span id="explodeVal" class="font-mono tabular-nums text-[var(--foreground)] w-9">0%</span>
-          </label>
-
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-[var(--muted-foreground)]">Stance</span>
-            <div id="orientBtns" class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
-              <button data-orient="vertical" class="px-2 py-0.5 text-xs rounded-md transition-colors">Vertical</button>
-              <button data-orient="horizontal" class="px-2 py-0.5 text-xs rounded-md transition-colors">Horizontal</button>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-[var(--muted-foreground)]">PSU</span>
-            <div id="psuBtns" class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
-              <button data-psu="sfx" class="px-2 py-0.5 text-xs rounded-md transition-colors">SFX</button>
-              <button data-psu="atx" class="px-2 py-0.5 text-xs rounded-md transition-colors">Full ATX</button>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-[var(--muted-foreground)]">Spine</span>
-            <div id="spineBtns" class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
-              <button data-spine="gpu" class="px-2 py-0.5 text-xs rounded-md transition-colors">50/76</button>
-              <button data-spine="bal" class="px-2 py-0.5 text-xs rounded-md transition-colors">58/68</button>
-              <button data-spine="cpu" class="px-2 py-0.5 text-xs rounded-md transition-colors">70/56</button>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-[var(--muted-foreground)]">Sim</span>
-            <div id="simBtns" class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
-              <button data-sim="off" class="px-2 py-0.5 text-xs rounded-md transition-colors">CAD</button>
-              <button data-sim="airflow" class="px-2 py-0.5 text-xs rounded-md transition-colors">Airflow</button>
-              <button data-sim="thermal" class="px-2 py-0.5 text-xs rounded-md transition-colors">Thermal + Flow</button>
-              <button data-sim="structural" class="px-2 py-0.5 text-xs rounded-md transition-colors">Rigidity</button>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-[var(--muted-foreground)]">LEDs</span>
-            <div id="ledBtns" class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
-              <button data-led="cyan" class="px-2 py-0.5 text-xs rounded-md transition-colors">Cyan</button>
-              <button data-led="amber" class="px-2 py-0.5 text-xs rounded-md transition-colors">Amber</button>
-              <button data-led="white" class="px-2 py-0.5 text-xs rounded-md transition-colors">White</button>
-              <button data-led="spectrum" class="px-2 py-0.5 text-xs rounded-md transition-colors">RGB</button>
-              <button data-led="off" class="px-2 py-0.5 text-xs rounded-md transition-colors">Off</button>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-[var(--muted-foreground)]">Color</span>
-            <div id="colorwayQuickBtns" class="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-1.5 py-0.5 bg-[var(--background)]"></div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1">
-          <span class="text-xs text-[var(--muted-foreground)] mr-1">View</span>
-          <button data-cam="iso" class="cam-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Iso</button>
-          <button data-cam="front" class="cam-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Front</button>
-          <button data-cam="rear" class="cam-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Rear</button>
-          <button data-cam="top" class="cam-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Top</button>
-          <button data-cam="side" class="cam-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Side</button>
-          <button data-cam="reset" class="cam-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">Reset</button>
-        </div>
-      </div>
+      <!-- 6-Step Stepper Bar -->
+      <nav id="stepperNav" aria-label="Explorer Steps" class="flex md:grid md:grid-cols-6 gap-1.5 overflow-x-auto stepper-scroll pb-0.5 md:pb-0">
+        <button data-step="chassis" class="min-w-[132px] md:min-w-0 shrink-0 text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-2">
+          <span class="step-num w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0">1</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-semibold truncate">Chassis</span>
+            <span id="stepSub-chassis" class="block text-[10px] truncate opacity-80">Kanso AIO · 23.2 L</span>
+          </span>
+        </button>
+        <button data-step="style" class="min-w-[132px] md:min-w-0 shrink-0 text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-2">
+          <span class="step-num w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0">2</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-semibold truncate">Style</span>
+            <span id="stepSub-style" class="block text-[10px] truncate opacity-80">Kanso Studio · Cyan</span>
+          </span>
+        </button>
+        <button data-step="accessories" class="min-w-[132px] md:min-w-0 shrink-0 text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-2">
+          <span class="step-num w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0">3</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-semibold truncate">Accessories</span>
+            <span id="stepSub-accessories" class="block text-[10px] truncate opacity-80">0 Mounted</span>
+          </span>
+        </button>
+        <button data-step="simulation" class="min-w-[132px] md:min-w-0 shrink-0 text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-2">
+          <span class="step-num w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0">4</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-semibold truncate">Simulation</span>
+            <span id="stepSub-simulation" class="block text-[10px] truncate opacity-80">Thermal + Flow</span>
+          </span>
+        </button>
+        <button data-step="cad" class="min-w-[132px] md:min-w-0 shrink-0 text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-2">
+          <span class="step-num w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0">5</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-semibold truncate">CAD &amp; DFAM</span>
+            <span id="stepSub-cad" class="block text-[10px] truncate opacity-80">Overview · 9/10 layers</span>
+          </span>
+        </button>
+        <button data-step="bom" class="min-w-[132px] md:min-w-0 shrink-0 text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-2">
+          <span class="step-num w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0">6</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-semibold truncate">Specs &amp; BOM</span>
+            <span id="stepSub-bom" class="block text-[10px] truncate opacity-80">13 Parts</span>
+          </span>
+        </button>
+      </nav>
     </header>
 
-    <!-- Main Workspace: 3D Viewport + Modular Catalog (Left) + DFAM Inspector (Right) -->
-    <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-3 items-start">
-      <div class="flex flex-col gap-3 min-w-0">
-        <!-- 3D CAD Viewport Card -->
-        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
-          <div id="viewportWrap" class="relative w-full h-[380px] sm:h-[500px] lg:h-[600px] select-none overflow-hidden">
-            <canvas id="glCanvas" class="absolute inset-0 w-full h-full block"></canvas>
-            <canvas id="hudCanvas" class="absolute inset-0 w-full h-full block pointer-events-none"></canvas>
-          </div>
-          <div class="px-3 py-2 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-            <span>Drag to orbit · Scroll / pinch to zoom · Shift+drag or right-drag to pan</span>
-            <span id="polyBadge" class="font-mono tabular-nums"></span>
-          </div>
-        </section>
-
-        <!-- Unified Modular Reuse Matrix Card -->
-        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Uniform Modular Scaling &amp; Part Reuse Matrix</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Shared 13.5 mm rails (104.5 mm + 100 mm extenders) across 126 mm FW (6–7 L), 146 mm Air ITX (K7/K9/K11), and 166 mm AIO Base (K-AIO).</p>
-            </div>
-            <span id="reuseBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]"></span>
-          </div>
-          <div id="reuseMatrix" class="space-y-2 text-xs"></div>
-        </section>
-
-        <!-- Universal Accessories Catalog Card -->
-        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Universal Accessories Catalog (All 6 Chassis)</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Snap-on &amp; rail-bolted add-ons sharing standard M3 pitches across K7, K9, K11, K-AIO, FW5, and FW7.</p>
-            </div>
-            <span id="accBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">0 Mounted</span>
-          </div>
-          <div id="accessoriesCatalog" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 text-xs"></div>
-        </section>
-      </div>
-
-      <!-- Right DFAM Inspector Sidebar -->
-      <aside class="flex flex-col gap-3">
-        <!-- Materials & Colorway Card -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Materials &amp; Colorway</h2>
-            <div id="panelOpacityBtns" class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
-              <button data-shell-view="solid" class="px-2 py-0.5 text-xs rounded-md transition-colors">Solid</button>
-              <button data-shell-view="xray" class="px-2 py-0.5 text-xs rounded-md transition-colors">X-Ray</button>
-            </div>
+    <!-- Main Split Workspace: Persistent 3D Viewport (Left) + Multi-Step Inspector (Right) -->
+    <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_430px] xl:grid-cols-[1fr_470px] gap-3 items-stretch">
+      <!-- Persistent 3D CAD Viewport Card -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col lg:h-full min-h-0">
+        <!-- Top Viewport Camera & Quick Tools Bar -->
+        <div class="px-3 py-2 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-xs text-[var(--muted-foreground)] mr-1 hidden sm:inline">View</span>
+            <button data-cam="iso" class="cam-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors">Iso</button>
+            <button data-cam="front" class="cam-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors">Front</button>
+            <button data-cam="rear" class="cam-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors">Rear</button>
+            <button data-cam="top" class="cam-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors">Top</button>
+            <button data-cam="side" class="cam-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors">Side</button>
+            <button data-cam="reset" class="cam-btn px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition-colors">Reset</button>
           </div>
 
-          <div id="materialPresetBtns" class="grid grid-cols-2 gap-1 text-xs"></div>
-
-          <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
-            <div class="space-y-1">
-              <div class="flex items-center justify-between text-xs">
-                <span class="text-[var(--muted-foreground)]">Shell &amp; Panels</span>
-                <span id="shellHexLabel" class="font-mono text-[11px] text-[var(--foreground)]">#c7ccd1</span>
-              </div>
-              <div class="flex items-center justify-between gap-1.5">
-                <div id="zoneShellSwatches" class="flex flex-wrap items-center gap-1"></div>
-                <input id="shellColorPicker" type="color" value="#c7ccd1" title="Custom shell color" class="w-5 h-5 rounded cursor-pointer border border-[var(--border)] bg-transparent p-0 shrink-0" />
-              </div>
-            </div>
-
-            <div class="space-y-1">
-              <div class="flex items-center justify-between text-xs">
-                <span class="text-[var(--muted-foreground)]">Frame &amp; Rails</span>
-                <span id="frameHexLabel" class="font-mono text-[11px] text-[var(--foreground)]">#9ea5ad</span>
-              </div>
-              <div class="flex items-center justify-between gap-1.5">
-                <div id="zoneFrameSwatches" class="flex flex-wrap items-center gap-1"></div>
-                <input id="frameColorPicker" type="color" value="#9ea5ad" title="Custom frame color" class="w-5 h-5 rounded cursor-pointer border border-[var(--border)] bg-transparent p-0 shrink-0" />
-              </div>
-            </div>
-
-            <div class="space-y-1">
-              <div class="flex items-center justify-between text-xs">
-                <span class="text-[var(--muted-foreground)]">Accents &amp; Trim</span>
-                <span id="accentHexLabel" class="font-mono text-[11px] text-[var(--foreground)]">#f5a81f</span>
-              </div>
-              <div class="flex items-center justify-between gap-1.5">
-                <div id="zoneAccentSwatches" class="flex flex-wrap items-center gap-1"></div>
-                <input id="accentColorPicker" type="color" value="#f5a81f" title="Custom accent color" class="w-5 h-5 rounded cursor-pointer border border-[var(--border)] bg-transparent p-0 shrink-0" />
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-1 pt-2 border-t border-[var(--card-border)]">
-            <span class="text-xs text-[var(--muted-foreground)]">Surface Finish</span>
-            <div id="finishBtns" class="grid grid-cols-4 gap-1 rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
-              <button data-finish="matte" class="px-1 py-0.5 text-[11px] rounded-md transition-colors truncate">Matte</button>
-              <button data-finish="cf_matte" class="px-1 py-0.5 text-[11px] rounded-md transition-colors truncate">CF Matte</button>
-              <button data-finish="satin" class="px-1 py-0.5 text-[11px] rounded-md transition-colors truncate">Satin</button>
-              <button data-finish="metallic" class="px-1 py-0.5 text-[11px] rounded-md transition-colors truncate">Anodized</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Airflow & Thermal Simulation Card -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Airflow &amp; Heat Sim</h2>
-            <div id="loadBtns" class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
-              <button data-load="idle" class="px-1.5 py-0.5 text-xs rounded-md transition-colors">Idle</button>
-              <button data-load="gaming" class="px-1.5 py-0.5 text-xs rounded-md transition-colors">Gaming</button>
-              <button data-load="ai_full" class="px-1.5 py-0.5 text-xs rounded-md transition-colors">Full</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
-              <span class="flex items-center justify-between">
-                <span>Fan Curve</span>
-                <span id="fanRpmVal" class="font-mono tabular-nums text-[var(--foreground)]">70%</span>
-              </span>
-              <input id="fanRpmSlider" type="range" min="30" max="100" value="70" class="w-full accent-[var(--primary)]" />
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+              <span>Explode</span>
+              <input id="explodeSlider" type="range" min="0" max="100" value="0" class="w-24 sm:w-32 accent-[var(--primary)]" />
+              <span id="explodeVal" class="font-mono tabular-nums text-[var(--foreground)] w-8 text-right">0%</span>
             </label>
-            <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
-              <span class="flex items-center justify-between">
-                <span>Ambient</span>
-                <span id="ambientVal" class="font-mono tabular-nums text-[var(--foreground)]">24°C</span>
-              </span>
-              <input id="ambientSlider" type="range" min="18" max="34" value="24" class="w-full accent-[var(--primary)]" />
-            </label>
-          </div>
-
-          <div id="thermalStats" class="grid grid-cols-2 gap-x-3 gap-y-1.5 pt-2 border-t border-[var(--card-border)] text-xs"></div>
-
-          <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] text-xs">
-            <label class="flex items-center gap-1.5 cursor-pointer select-none text-[var(--muted-foreground)]">
-              <input id="toggleTempPins" type="checkbox" checked class="accent-[var(--primary)]" />
-              <span>3D Temp Pins</span>
-            </label>
-            <button id="toggleFlowPause" class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">
-              Pause Anim
-            </button>
+            <button id="viewportXrayBtn" class="px-2 py-1 text-xs rounded-md border transition-colors" title="Toggle translucent X-Ray outer panels">X-Ray</button>
           </div>
         </div>
 
-        <!-- Structural Rigidity & FEA Analysis Card -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Structural Rigidity &amp; FEA</h2>
-            <button id="toggleStructView" class="px-2 py-0.5 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">
-              Show 3D FEA
-            </button>
-          </div>
+        <!-- 3D Canvas Stage -->
+        <div id="viewportWrap" class="relative w-full flex-1 min-h-[340px] sm:min-h-[420px] lg:min-h-0 select-none overflow-hidden">
+          <canvas id="glCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+          <canvas id="hudCanvas" class="absolute inset-0 w-full h-full block pointer-events-none"></canvas>
+        </div>
 
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-1 text-xs">
-              <span class="text-[var(--muted-foreground)]">Load Case</span>
-              <span id="structSpliceBadge" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]"></span>
+        <!-- Viewport Footer -->
+        <div class="px-3 py-1.5 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] shrink-0">
+          <span>Drag to orbit · Scroll / pinch to zoom · Shift+drag or right-drag to pan</span>
+          <span id="polyBadge" class="font-mono tabular-nums"></span>
+        </div>
+      </section>
+
+      <!-- Right Multi-Step Inspector Panel -->
+      <aside class="bg-[var(--card)] border border-[var(--border)] rounded-xl flex flex-col lg:h-full min-h-0 overflow-hidden">
+        <!-- Sticky Step Header -->
+        <div class="px-4 py-2.5 border-b border-[var(--card-border)] flex items-center justify-between gap-2 shrink-0">
+          <div class="min-w-0">
+            <div id="stepKicker" class="text-[10px] font-mono uppercase tracking-wider text-[var(--primary)] font-semibold">Step 1 of 6</div>
+            <h2 id="stepHeading" class="text-sm font-semibold tracking-tight truncate">Chassis &amp; Layout</h2>
+            <p id="stepDesc" class="text-xs text-[var(--muted-foreground)] truncate">Select chassis family, hardware platform, PSU bay, and spine split.</p>
+          </div>
+        </div>
+
+        <!-- Scrollable Step Content -->
+        <div id="stepBody" class="flex-1 lg:overflow-y-auto step-scroll p-3.5 space-y-3">
+          <!-- STEP 1: CHASSIS & LAYOUT -->
+          <section data-step-panel="chassis" class="space-y-3">
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Chassis Family &amp; Variant</h3>
+                <span class="text-[11px] font-mono text-[var(--muted-foreground)]">6 Models</span>
+              </div>
+
+              <div id="variantBtns" class="space-y-2">
+                <div class="space-y-1">
+                  <div class="text-[11px] font-medium text-[var(--muted-foreground)]">Air-Cooled &amp; AIO Mini-ITX (146 / 166 mm base)</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button data-variant="k7" class="px-2.5 py-2 text-xs font-medium rounded-lg border transition-colors text-left">K7 · 9.5L</button>
+                    <button data-variant="k9" class="px-2.5 py-2 text-xs font-medium rounded-lg border transition-colors text-left">K9 · 13.8L</button>
+                    <button data-variant="k11" class="px-2.5 py-2 text-xs font-medium rounded-lg border transition-colors text-left">K11 · 18.2L</button>
+                    <button data-variant="kaio" class="px-2.5 py-2 text-xs font-medium rounded-lg border transition-colors text-left">K-AIO · 23.2L</button>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <div class="text-[11px] font-medium text-[var(--muted-foreground)]">Framework Desktop AI Max (126 mm base)</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button data-variant="fw5" class="px-2.5 py-2 text-xs font-medium rounded-lg border transition-colors text-left">FW5 · 6.0L</button>
+                    <button data-variant="fw7" class="px-2.5 py-2 text-xs font-medium rounded-lg border transition-colors text-left">FW7 · 7.0L</button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div id="structLoadBtns" class="grid grid-cols-4 gap-1 rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
-              <button data-scase="desktop" class="px-1 py-0.5 text-[11px] rounded-md transition-colors truncate">Desk 1G</button>
-              <button data-scase="carry" class="px-1 py-0.5 text-[11px] rounded-md transition-colors truncate">Lift 2.5G</button>
-              <button data-scase="underdesk" class="px-1 py-0.5 text-[11px] rounded-md transition-colors truncate">Under-Desk</button>
-              <button data-scase="flat" class="px-1 py-0.5 text-[11px] rounded-md transition-colors truncate">Flat Stack</button>
+
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2.5">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Hardware Platform &amp; Layout</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="space-y-1">
+                  <span class="text-xs text-[var(--muted-foreground)]">CPU Platform</span>
+                  <div id="cpuPlatformBtns" class="flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+                    <button data-cpu="amd" class="flex-1 px-2 py-1 text-xs rounded-md transition-colors">AMD</button>
+                    <button data-cpu="intel" class="flex-1 px-2 py-1 text-xs rounded-md transition-colors">Intel</button>
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <span class="text-xs text-[var(--muted-foreground)]">PSU Bay</span>
+                  <div id="psuBtns" class="flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+                    <button data-psu="sfx" class="flex-1 px-2 py-1 text-xs rounded-md transition-colors">SFX</button>
+                    <button data-psu="atx" class="flex-1 px-2 py-1 text-xs rounded-md transition-colors">Full ATX</button>
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <span class="text-xs text-[var(--muted-foreground)]">Sliding Spine (CPU/GPU)</span>
+                  <div id="spineBtns" class="flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+                    <button data-spine="gpu" class="flex-1 px-1.5 py-1 text-xs rounded-md transition-colors">50/76</button>
+                    <button data-spine="bal" class="flex-1 px-1.5 py-1 text-xs rounded-md transition-colors">58/68</button>
+                    <button data-spine="cpu" class="flex-1 px-1.5 py-1 text-xs rounded-md transition-colors">70/56</button>
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <span class="text-xs text-[var(--muted-foreground)]">Desktop Stance</span>
+                  <div id="orientBtns" class="flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+                    <button data-orient="vertical" class="flex-1 px-2 py-1 text-xs rounded-md transition-colors">Vertical</button>
+                    <button data-orient="horizontal" class="flex-1 px-2 py-1 text-xs rounded-md transition-colors">Horizontal</button>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div class="space-y-1">
-            <span class="text-xs text-[var(--muted-foreground)]">Printed Filament</span>
-            <div id="structMatBtns" class="grid grid-cols-5 gap-1 rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
-              <button data-smat="pla_plus" class="px-1 py-0.5 text-[11px] rounded-md transition-colors truncate">PLA+</button>
-              <button data-smat="petg" class="px-1 py-0.5 text-[11px] rounded-md transition-colors truncate">PETG</button>
-              <button data-smat="asa" class="px-1 py-0.5 text-[11px] rounded-md transition-colors truncate">ASA</button>
-              <button data-smat="petg_cf" class="px-1 py-0.5 text-[11px] rounded-md transition-colors truncate">PETG-CF</button>
-              <button data-smat="pa6_cf" class="px-1 py-0.5 text-[11px] rounded-md transition-colors truncate">PA6-CF</button>
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2.5">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Uniform Scaling &amp; Part Reuse</h3>
+                </div>
+                <span id="reuseBadge" class="text-[11px] font-mono text-[var(--muted-foreground)] leading-snug"></span>
+              </div>
+              <div id="reuseMatrix" class="space-y-2 text-xs"></div>
             </div>
-          </div>
+          </section>
 
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <label class="flex items-center gap-1.5 cursor-pointer select-none text-[var(--muted-foreground)]">
-              <input id="toggleTieRod" type="checkbox" checked class="accent-[var(--primary)]" />
-              <span>Steel Tie-Rod / Anti-Sag Brace</span>
-            </label>
-          </div>
+          <!-- STEP 2: STYLE, FINISH & LEDs -->
+          <section data-step-panel="style" class="hidden space-y-3">
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Materials &amp; Colorway</h3>
+                <div id="panelOpacityBtns" class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+                  <button data-shell-view="solid" class="px-2 py-0.5 text-xs rounded-md transition-colors">Solid</button>
+                  <button data-shell-view="xray" class="px-2 py-0.5 text-xs rounded-md transition-colors">X-Ray</button>
+                </div>
+              </div>
 
-          <div id="structStats" class="grid grid-cols-2 gap-x-3 gap-y-1.5 pt-2 border-t border-[var(--card-border)] text-xs"></div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-[var(--muted-foreground)]">Quick Swatch</span>
+                <div id="colorwayQuickBtns" class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2 py-1 bg-[var(--background)]"></div>
+              </div>
+
+              <div id="materialPresetBtns" class="grid grid-cols-2 gap-1.5 text-xs"></div>
+
+              <div class="space-y-2.5 pt-2.5 border-t border-[var(--card-border)]">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-[var(--muted-foreground)]">Shell &amp; Panels</span>
+                    <span id="shellHexLabel" class="font-mono text-[11px] text-[var(--foreground)]">#c7ccd1</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-1.5">
+                    <div id="zoneShellSwatches" class="flex flex-wrap items-center gap-1.5"></div>
+                    <input id="shellColorPicker" type="color" value="#c7ccd1" title="Custom shell color" class="w-6 h-6 rounded cursor-pointer border border-[var(--border)] bg-transparent p-0 shrink-0" />
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-[var(--muted-foreground)]">Frame &amp; Rails</span>
+                    <span id="frameHexLabel" class="font-mono text-[11px] text-[var(--foreground)]">#9ea5ad</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-1.5">
+                    <div id="zoneFrameSwatches" class="flex flex-wrap items-center gap-1.5"></div>
+                    <input id="frameColorPicker" type="color" value="#9ea5ad" title="Custom frame color" class="w-6 h-6 rounded cursor-pointer border border-[var(--border)] bg-transparent p-0 shrink-0" />
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-[var(--muted-foreground)]">Accents &amp; Trim</span>
+                    <span id="accentHexLabel" class="font-mono text-[11px] text-[var(--foreground)]">#f5a81f</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-1.5">
+                    <div id="zoneAccentSwatches" class="flex flex-wrap items-center gap-1.5"></div>
+                    <input id="accentColorPicker" type="color" value="#f5a81f" title="Custom accent color" class="w-6 h-6 rounded cursor-pointer border border-[var(--border)] bg-transparent p-0 shrink-0" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 pt-2.5 border-t border-[var(--card-border)]">
+                <span class="text-xs text-[var(--muted-foreground)]">Surface Finish</span>
+                <div id="finishBtns" class="grid grid-cols-4 gap-1 rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+                  <button data-finish="matte" class="px-1 py-1 text-[11px] rounded-md transition-colors truncate">Matte</button>
+                  <button data-finish="cf_matte" class="px-1 py-1 text-[11px] rounded-md transition-colors truncate">CF Matte</button>
+                  <button data-finish="satin" class="px-1 py-1 text-[11px] rounded-md transition-colors truncate">Satin</button>
+                  <button data-finish="metallic" class="px-1 py-1 text-[11px] rounded-md transition-colors truncate">Anodized</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">ARGB Lighting</h3>
+                <span class="text-[11px] text-[var(--muted-foreground)]">5V 6-Ch Hub</span>
+              </div>
+              <div id="ledBtns" class="grid grid-cols-5 gap-1 rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+                <button data-led="cyan" class="px-1.5 py-1 text-xs rounded-md transition-colors">Cyan</button>
+                <button data-led="amber" class="px-1.5 py-1 text-xs rounded-md transition-colors">Amber</button>
+                <button data-led="white" class="px-1.5 py-1 text-xs rounded-md transition-colors">White</button>
+                <button data-led="spectrum" class="px-1.5 py-1 text-xs rounded-md transition-colors">RGB</button>
+                <button data-led="off" class="px-1.5 py-1 text-xs rounded-md transition-colors">Off</button>
+              </div>
+              <p class="text-[11px] text-[var(--muted-foreground)]">Drives the Front I/O power halo, LED-mode cap, and diffused lower-plenum ARGB bar.</p>
+            </div>
+          </section>
+
+          <!-- STEP 3: MODULAR ACCESSORIES -->
+          <section data-step-panel="accessories" class="hidden space-y-3">
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Universal Accessories Catalog</h3>
+                  <p class="text-[11px] text-[var(--muted-foreground)]">Snap-on &amp; rail-bolted add-ons sharing M3 pitches.</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span id="accBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">0 Mounted</span>
+                  <button id="clearAccBtn" class="hidden px-2 py-0.5 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">Clear</button>
+                </div>
+              </div>
+
+              <div id="accFilterBtns" class="grid grid-cols-3 gap-1 rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+                <button data-acc-filter="all" class="px-2 py-1 text-xs rounded-md transition-colors">All (10)</button>
+                <button data-acc-filter="compat" class="px-2 py-1 text-xs rounded-md transition-colors">Compatible</button>
+                <button data-acc-filter="mounted" class="px-2 py-1 text-xs rounded-md transition-colors">Mounted</button>
+              </div>
+            </div>
+
+            <div id="accessoriesCatalog" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 text-xs"></div>
+          </section>
+
+          <!-- STEP 4: SIMULATION (THERMAL & FEA) -->
+          <section data-step-panel="simulation" class="hidden space-y-3">
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">3D Viewport Overlay Mode</h3>
+              </div>
+              <div id="simBtns" class="grid grid-cols-4 gap-1 rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+                <button data-sim="off" class="px-1.5 py-1 text-xs rounded-md transition-colors truncate">CAD</button>
+                <button data-sim="airflow" class="px-1.5 py-1 text-xs rounded-md transition-colors truncate">Airflow</button>
+                <button data-sim="thermal" class="px-1.5 py-1 text-xs rounded-md transition-colors truncate">Thermal</button>
+                <button data-sim="structural" class="px-1.5 py-1 text-xs rounded-md transition-colors truncate">Rigidity</button>
+              </div>
+            </div>
+
+            <!-- Sub-tab switcher between Airflow/Thermal and Structural FEA -->
+            <div id="simSubTabs" class="grid grid-cols-2 gap-1 rounded-xl border border-[var(--border)] p-1 bg-[var(--background)]">
+              <button data-sim-sub="thermal" class="px-2.5 py-1.5 text-xs rounded-lg transition-colors">Airflow &amp; Thermal</button>
+              <button data-sim-sub="structural" class="px-2.5 py-1.5 text-xs rounded-lg transition-colors">Structural FEA</button>
+            </div>
+
+            <!-- Sub-panel A: Airflow & Thermal -->
+            <div id="simSubThermal" class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Airflow &amp; Heat Sim</h3>
+                <div id="loadBtns" class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+                  <button data-load="idle" class="px-2 py-0.5 text-xs rounded-md transition-colors">Idle</button>
+                  <button data-load="gaming" class="px-2 py-0.5 text-xs rounded-md transition-colors">Gaming</button>
+                  <button data-load="ai_full" class="px-2 py-0.5 text-xs rounded-md transition-colors">Full</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
+                  <span class="flex items-center justify-between">
+                    <span>Fan Curve</span>
+                    <span id="fanRpmVal" class="font-mono tabular-nums text-[var(--foreground)]">70%</span>
+                  </span>
+                  <input id="fanRpmSlider" type="range" min="30" max="100" value="70" class="w-full accent-[var(--primary)]" />
+                </label>
+                <label class="flex flex-col gap-1 text-[var(--muted-foreground)]">
+                  <span class="flex items-center justify-between">
+                    <span>Ambient</span>
+                    <span id="ambientVal" class="font-mono tabular-nums text-[var(--foreground)]">24°C</span>
+                  </span>
+                  <input id="ambientSlider" type="range" min="18" max="34" value="24" class="w-full accent-[var(--primary)]" />
+                </label>
+              </div>
+
+              <div id="thermalStats" class="grid grid-cols-2 gap-x-3 gap-y-2 pt-2.5 border-t border-[var(--card-border)] text-xs"></div>
+
+              <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[var(--card-border)] text-xs">
+                <label class="flex items-center gap-1.5 cursor-pointer select-none text-[var(--muted-foreground)]">
+                  <input id="toggleTempPins" type="checkbox" checked class="accent-[var(--primary)]" />
+                  <span>3D Telemetry Pins</span>
+                </label>
+                <button id="toggleFlowPause" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">
+                  Pause Anim
+                </button>
+              </div>
+            </div>
+
+            <!-- Sub-panel B: Structural FEA -->
+            <div id="simSubStruct" class="hidden rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Structural Rigidity &amp; FEA</h3>
+                <button id="toggleStructView" class="px-2 py-0.5 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">
+                  Show 3D FEA
+                </button>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-1 text-xs">
+                  <span class="text-[var(--muted-foreground)]">Load Case</span>
+                  <span id="structSpliceBadge" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]"></span>
+                </div>
+                <div id="structLoadBtns" class="grid grid-cols-4 gap-1 rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+                  <button data-scase="desktop" class="px-1 py-1 text-[11px] rounded-md transition-colors truncate">Desk 1G</button>
+                  <button data-scase="carry" class="px-1 py-1 text-[11px] rounded-md transition-colors truncate">Lift 2.5G</button>
+                  <button data-scase="underdesk" class="px-1 py-1 text-[11px] rounded-md transition-colors truncate">Under-Desk</button>
+                  <button data-scase="flat" class="px-1 py-1 text-[11px] rounded-md transition-colors truncate">Flat Stack</button>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <span class="text-xs text-[var(--muted-foreground)]">Printed Filament</span>
+                <div id="structMatBtns" class="grid grid-cols-5 gap-1 rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+                  <button data-smat="pla_plus" class="px-1 py-1 text-[11px] rounded-md transition-colors truncate">PLA+</button>
+                  <button data-smat="petg" class="px-1 py-1 text-[11px] rounded-md transition-colors truncate">PETG</button>
+                  <button data-smat="asa" class="px-1 py-1 text-[11px] rounded-md transition-colors truncate">ASA</button>
+                  <button data-smat="petg_cf" class="px-1 py-1 text-[11px] rounded-md transition-colors truncate">PETG-CF</button>
+                  <button data-smat="pa6_cf" class="px-1 py-1 text-[11px] rounded-md transition-colors truncate">PA6-CF</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <label class="flex items-center gap-1.5 cursor-pointer select-none text-[var(--muted-foreground)]">
+                  <input id="toggleTieRod" type="checkbox" checked class="accent-[var(--primary)]" />
+                  <span>Steel Tie-Rod / Anti-Sag Brace</span>
+                </label>
+              </div>
+
+              <div id="structStats" class="grid grid-cols-2 gap-x-3 gap-y-2 pt-2.5 border-t border-[var(--card-border)] text-xs"></div>
+            </div>
+          </section>
+
+          <!-- STEP 5: CAD LAYERS & DFAM INSPECTOR -->
+          <section data-step-panel="cad" class="hidden space-y-3">
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Exploded Assembly</h3>
+                <span class="text-[11px] text-[var(--muted-foreground)]">Quick Presets</span>
+              </div>
+              <div id="explodePresetBtns" class="grid grid-cols-4 gap-1 rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)]">
+                <button data-explode="0" class="px-2 py-1 text-xs rounded-md transition-colors">0% Closed</button>
+                <button data-explode="35" class="px-2 py-1 text-xs rounded-md transition-colors">35%</button>
+                <button data-explode="75" class="px-2 py-1 text-xs rounded-md transition-colors">75%</button>
+                <button data-explode="100" class="px-2 py-1 text-xs rounded-md transition-colors">100% Full</button>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">CAD Layers</h3>
+                <button id="toggleAllLayers" class="text-xs text-[var(--link)] hover:underline">Show all</button>
+              </div>
+              <div id="layerChecks" class="grid grid-cols-2 gap-1.5 text-xs"></div>
+            </div>
+
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Subassemblies &amp; DFAM</h3>
+                <button id="clearFocusBtn" class="text-xs text-[var(--link)] hover:underline hidden">Clear focus</button>
+              </div>
+              <div id="partList" class="flex flex-col gap-1"></div>
+              <div id="partDetail" class="pt-2.5 border-t border-[var(--card-border)] space-y-2 text-xs"></div>
+            </div>
+          </section>
+
+          <!-- STEP 6: SPECS & HARDWARE BOM -->
+          <section data-step-panel="bom" class="hidden space-y-3">
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 id="specTitle" class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Kanso Specs</h3>
+                <span id="specBadge" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] truncate max-w-[210px]"></span>
+              </div>
+              <div id="specGrid" class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs"></div>
+            </div>
+
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Mounted Modular Accessories</h3>
+                <button id="bomGoAccBtn" class="text-xs text-[var(--link)] hover:underline">Edit add-ons</button>
+              </div>
+              <div id="bomAccSummary" class="space-y-1 text-xs"></div>
+            </div>
+
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/40 p-3 space-y-2">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Installed Hardware BOM</h3>
+              <div id="realBomList" class="space-y-1.5 text-xs"></div>
+            </div>
+          </section>
         </div>
 
-        <!-- Active Spec Card -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h2 id="specTitle" class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Kanso 11 Specs</h2>
-            <span id="specBadge" class="text-xs font-mono px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">ITX Chimney · 2×120 Top</span>
-          </div>
-          <div id="specGrid" class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs"></div>
-          <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
-            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Installed Hardware BOM</div>
-            <div id="realBomList" class="space-y-1 text-xs"></div>
-          </div>
-        </div>
-
-        <!-- Layer Visibility Card -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">CAD Layers</h2>
-            <button id="toggleAllLayers" class="text-xs text-[var(--link)] hover:underline">Show all</button>
-          </div>
-          <div id="layerChecks" class="grid grid-cols-2 gap-1.5 text-xs"></div>
-        </div>
-
-        <!-- Subassembly / Part DFAM Inspector -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Subassemblies &amp; DFAM</h2>
-            <button id="clearFocusBtn" class="text-xs text-[var(--link)] hover:underline hidden">Clear focus</button>
-          </div>
-          <div id="partList" class="flex flex-col gap-1"></div>
-          <div id="partDetail" class="pt-2.5 border-t border-[var(--card-border)] space-y-2 text-xs"></div>
+        <!-- Sticky Prev / Next Step Navigation Footer -->
+        <div class="px-3.5 py-2.5 border-t border-[var(--card-border)] flex items-center justify-between gap-2 shrink-0 bg-[var(--card)]">
+          <button id="prevStepBtn" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+            ← Previous
+          </button>
+          <span id="stepProgressText" class="text-xs font-mono text-[var(--muted-foreground)]">1 / 6</span>
+          <button id="nextStepBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity">
+            Next: Style →
+          </button>
         </div>
       </aside>
     </div>
@@ -377,7 +531,7 @@
       { sku: "K-FOOT-UNI",  name: "Corner Squircle Foot + TPU", spec: "24×18 mm · 5.0 mm R · 4× per case", fits: ["k7", "k9", "k11", "kaio", "fw5", "fw7"] },
       { sku: "K-IO-FRONT",  name: "Front I/O Module + Bezel", spec: "Power + Reset + LED + USB-C (88×19 mm)", fits: ["k7", "k9", "k11", "kaio"] },
       { sku: "K-END-146",   name: "Air ITX 146 mm Base Endplates", spec: "Front A/B + PSU Bracket + Lock (All Air ITX)", fits: ["k7", "k9", "k11"] },
-      { sku: "K-END-166",   name: "AIO ITX 166 mm Base Endplates", spec: "Wide 166 mm AIO Shell + 360 Top-Hat", fits: ["kaio"] },
+      { sku: "K-END-166",   name: "AIO ITX 166 mm Base Endplates", spec: "Wide 166 mm Shell (K-AIO Base + K9/K11 Full ATX)", fits: ["k9", "k11", "kaio"] },
       { sku: "K-FW-126",    name: "FW 126 mm Shell + ITX Tray", spec: "Shifted +X Tray + 120 mm Duct + I/O", fits: ["fw5", "fw7"] },
       { sku: "K-ATX-KIT",   name: "Full ATX PS/2 Lower Bay Kit", spec: "1000W+ ATX 3.1 (150×86×140) + Astral 5090 / LC 65 mm rad clearance", fits: ["k9", "k11", "kaio"] },
       { sku: "K-SPINE-3POS", name: "3-Position Sliding Spine Kit", spec: "166 mm Shell · 50/76 · 58/68 · 70/56 mm CPU/GPU split", fits: ["k9", "k11", "kaio"] }
@@ -438,7 +592,7 @@
         key: "cpuAio120", sku: "K-MOD-AIO120", name: "120 mm Slim CPU AIO Bay", compat: "K9 / K11 / K-AIO",
         fits: ["k9", "k11", "kaio"],
         filament: "~38 g PETG-CF Bracket", fasteners: "4× M3×8 + 4× 6-32 Rad",
-        desc: "Front-right (+X CPU side) 20 mm 120 rad + NF-A12x15 slim fan + AM5 pump block & braided tubes (-26% CPU Rth; swaps with K-MOD-HDD).",
+        desc: "Front-right (+X CPU side) 20 mm 120 rad + NF-A12x15 slim fan + AM5 / LGA1851 pump block & braided tubes (-26% CPU Rth; swaps with K-MOD-HDD).",
         type: "acc"
       },
       {
@@ -448,6 +602,37 @@
         type: "acc"
       }
     ];
+
+    const CPU_PLATFORMS = {
+      amd: {
+        id: "amd",
+        label: "AMD",
+        socket: "AM5",
+        moboShort: "ASUS ROG Strix B650E-I",
+        moboBom: "ASUS ROG Strix B650E-I WiFi (170×170 · AM5)",
+        ramBom: "G.Skill Flare X5 64GB DDR5-6000 EXPO (33 mm)",
+        cpuByVariant: {
+          k7: { bom: "AMD Ryzen 7 9800X3D (AM5 · 120W)", shortPin: "9800X3D", powerDeltaW: 0 },
+          k9: { bom: "AMD Ryzen 7 9800X3D (AM5 · 120W)", shortPin: "9800X3D", powerDeltaW: 0 },
+          k11: { bom: "AMD Ryzen 7 9800X3D (AM5 · 120W)", shortPin: "9800X3D", powerDeltaW: 0 },
+          kaio: { bom: "AMD Ryzen 7 9800X3D (AM5 · 120W)", shortPin: "9800X3D", powerDeltaW: 0 }
+        }
+      },
+      intel: {
+        id: "intel",
+        label: "Intel",
+        socket: "LGA1851",
+        moboShort: "ASUS ROG Strix Z890-I",
+        moboBom: "ASUS ROG Strix Z890-I Gaming WiFi (170×170 · LGA1851)",
+        ramBom: "G.Skill Ripjaws S5 64GB DDR5-6400 XMP (33 mm)",
+        cpuByVariant: {
+          k7: { bom: "Intel Core Ultra 7 265K (LGA1851 · 125W)", shortPin: "Ultra 7 265K", powerDeltaW: 10 },
+          k9: { bom: "Intel Core Ultra 9 285K (LGA1851 · 125W)", shortPin: "Ultra 9 285K", powerDeltaW: 15 },
+          k11: { bom: "Intel Core Ultra 9 285K (LGA1851 · 125W)", shortPin: "Ultra 9 285K", powerDeltaW: 15 },
+          kaio: { bom: "Intel Core Ultra 9 285K (LGA1851 · 125W)", shortPin: "Ultra 9 285K", powerDeltaW: 15 }
+        }
+      }
+    };
 
     const VARIANTS = {
       k7: {
@@ -477,15 +662,15 @@
         braceBolt: "M3×30 CSK (optional tie-rod)",
         psuNote: "Unified 146×298×218 mm compact base using K-RAIL-F104 + R104, shared 146 mm endplates, and K-FOOT-UNI with bottom-rear SFX (fan down ↓)",
         gpuReal: {
-          model: "Gigabyte RTX 4060 Windforce OC",
-          shortPin: "4060 Windforce",
+          model: "Gigabyte RTX 5060 Windforce OC",
+          shortPin: "5060 Windforce",
           style: "aib2",
-          len: 192,
-          h: 120.0,
-          t: 41.0,
+          len: 199,
+          h: 116.0,
+          t: 40.0,
           gy: 16.0,
           gx: -39.5,
-          pwrZOffset: 138
+          pwrZOffset: 142
         },
         cpuShortPin: "9800X3D",
         psuShortPin: "SF750",
@@ -494,8 +679,9 @@
           ["Motherboard", "ASUS ROG Strix B650E-I WiFi (170×170)"],
           ["CPU Cooler", "Thermalright AXP90-X47 Full Copper (47 mm)"],
           ["Memory", "G.Skill Flare X5 64GB DDR5-6000 (33 mm)"],
+          ["Storage", "WD_BLACK SN850X 2TB M.2 2280 NVMe"],
           ["PCIe Riser", "20 cm Double-Reverse PCIe 5.0 x16 (8.3 mm under top fan)"],
-          ["GPU", "Gigabyte RTX 4060 Windforce OC (192×120×41 · 115W)"],
+          ["GPU", "Gigabyte RTX 5060 Windforce OC (199×116×40 · 145W)"],
           ["GPU Support", "3D-Printed Bolted Anti-Sag Cradle + TPU Pad"],
           ["PSU", "Corsair SF750 Platinum ATX 3.1 (125×63.5×100)"],
           ["Fans", "1× Noctua NF-A12x25 PWM (top exhaust)"],
@@ -549,6 +735,7 @@
           ["Motherboard", "ASUS ROG Strix B650E-I WiFi (170×170)"],
           ["CPU Cooler", "Thermalright AXP90-X47 Full Copper (47 mm)"],
           ["Memory", "G.Skill Flare X5 64GB DDR5-6000 (33 mm)"],
+          ["Storage", "WD_BLACK SN850X 2TB M.2 2280 NVMe"],
           ["PCIe Riser", "20 cm Double-Reverse PCIe 5.0 x16 (8.3 mm under top fans)"],
           ["GPU", "ASUS Prime RTX 5070 Ti OC (304×126×50 · 300W)"],
           ["GPU Support", "3D-Printed Bolted Anti-Sag Cradle + TPU Pad"],
@@ -604,7 +791,8 @@
           ["Motherboard", "ASUS ROG Strix B650E-I WiFi (170×170)"],
           ["CPU Cooler", "Thermalright AXP90-X47 Full Copper (47 mm)"],
           ["Memory", "G.Skill Flare X5 64GB DDR5-6000 (33 mm)"],
-          ["PCIe Riser", "20 cm Double-Reverse PCIe 5.0 x16 (8.3 mm under top fans)"],
+          ["Storage", "2× WD_BLACK SN850X 2TB M.2 2280 NVMe"],
+          ["PCIe Riser", "20 cm Double-Reverse PCIe 5.0 x16 (14.3 mm under top fans)"],
           ["GPU", "MSI GeForce RTX 5080 16G GAMING TRIO OC (338×140×50 · 360W)"],
           ["GPU Support", "3D-Printed Bolted Anti-Sag Cradle + TPU Pad"],
           ["PSU", "Corsair SF850 Platinum ATX 3.1 (125×63.5×100)"],
@@ -660,6 +848,7 @@
           ["Motherboard", "ASUS ROG Strix B650E-I WiFi (170×170)"],
           ["CPU Cooler", "Thermalright AXP90-X47 Full Copper (47 mm)"],
           ["Memory", "G.Skill Flare X5 64GB DDR5-6000 (33 mm)"],
+          ["Storage", "2× WD_BLACK SN850X 2TB M.2 2280 NVMe"],
           ["PCIe Riser", "20 cm Double-Reverse PCIe 5.0 x16 (8.5 mm under 360 fans)"],
           ["GPU", "AORUS RTX 5080 XTREME WATERFORCE (220×130×40 + 360 Rad)"],
           ["GPU Support", "3D-Printed Bolted Anti-Sag Cradle + TPU Pad"],
@@ -756,9 +945,25 @@
     function getEffectiveVariant(
       variantKey,
       psuMode = (typeof state !== "undefined" ? state.psuMode : "sfx"),
-      spinePos = (typeof state !== "undefined" ? state.spinePos : "gpu")
+      spinePos = (typeof state !== "undefined" ? state.spinePos : "gpu"),
+      cpuPlatform = (typeof state !== "undefined" ? state.cpuPlatform : "amd")
     ) {
       const base = VARIANTS[variantKey] || VARIANTS.kaio;
+      const supportsIntel = base.family === "itx";
+      const effCpuPlatform = supportsIntel && cpuPlatform === "intel" ? "intel" : "amd";
+      const plat = CPU_PLATFORMS[effCpuPlatform];
+      const cpuCfg = supportsIntel ? (plat.cpuByVariant[base.id] || plat.cpuByVariant.k11) : null;
+      const cpuShortPin = cpuCfg ? cpuCfg.shortPin : base.cpuShortPin;
+      const moboShort = supportsIntel ? plat.moboShort : "Framework Desktop AI Max+ 395";
+      const cpuPowerDeltaW = cpuCfg ? cpuCfg.powerDeltaW : 0;
+      const cpuBadgeTag = effCpuPlatform === "intel" ? " · Intel" : "";
+      const mapPlatformPart = (role, spec) => {
+        if (!supportsIntel) return [role, spec];
+        if (role === "CPU") return ["CPU", cpuCfg.bom];
+        if (role === "Motherboard") return ["Motherboard", plat.moboBom];
+        if (role === "Memory") return ["Memory", plat.ramBom];
+        return [role, spec];
+      };
       const supportsAtx = base.id === "k9" || base.id === "k11" || base.id === "kaio";
       const useAtx = psuMode === "atx" && supportsAtx;
       const w = useAtx ? Math.max(base.w, 166) : base.w;
@@ -788,14 +993,14 @@
           ? { ...base.gpuReal, gx: base.gpuReal.gx + spineOffset }
           : undefined;
         const realParts = (base.realParts || []).map(([role, spec]) =>
-          (role === "CPU Cooler" && base.family === "itx") ? ["CPU Cooler", cpuCoolerBom] : [role, spec]
+          (role === "CPU Cooler" && base.family === "itx") ? ["CPU Cooler", cpuCoolerBom] : mapPlatformPart(role, spec)
         );
         return {
           ...base,
           coolerMax,
           gpuReal,
           realParts,
-          badge: `${base.badge}${spineBadgeTag}`,
+          badge: `${base.badge}${spineBadgeTag}${cpuBadgeTag}`,
           supportsAtx,
           useAtx: false,
           atxExtraH: 0,
@@ -805,6 +1010,11 @@
           spineOffset,
           supportsSpine,
           cpuCoolerStyle,
+          cpuPlatform: effCpuPlatform,
+          supportsIntel,
+          cpuShortPin,
+          moboShort,
+          cpuPowerDeltaW,
           gpuPowerW: 0,
           extraGpuKg: 0
         };
@@ -826,7 +1036,60 @@
       let extraGpuKg = 0;
       let psuNote = `Full ATX 166 mm wide × +24 mm lower PSU bay (${w}×${h}×${l} mm, 91 mm clear height) fitting standard 150×86×140 mm ATX 3.1 PSUs (fan down ↓) while preserving upper-chamber GPU, riser & cooling clearances.`;
 
-      if (base.id === "k11") {
+      if (base.id === "k9") {
+        if (effSpinePos === "gpu") {
+          gpuReal = {
+            model: "NVIDIA GeForce RTX 5090 Founders Edition",
+            shortPin: "RTX 5090 FE",
+            style: "fe",
+            len: 304.0,
+            h: 137.0,
+            t: 40.0,
+            gy: 26.0,
+            gx: -52.0,
+            pwrZOffset: 162
+          };
+          gpuLabel = "308 × 155 × 76 mm (RTX 5090 FE Flow-Through · Pos 1)";
+          gpuBomSpec = "NVIDIA GeForce RTX 5090 Founders Edition (304×137×40 · 2-Slot · 575W)";
+          gpuPowerW = 575;
+          extraGpuKg = 0.65;
+          psuNote = `Full ATX 166 mm × 322 mm × 318 mm (${volume}, Spine Pos 1 · 50/76): 30+ mm flow-through exhaust plenum behind NVIDIA RTX 5090 Founders Edition (304×137×40 mm) + 47 mm CPU cooler + Corsair RM1000e ATX 3.1 PSU.`;
+        } else if (effSpinePos === "bal") {
+          gpuReal = {
+            model: "ASUS Prime GeForce RTX 5080 OC",
+            shortPin: "Prime 5080",
+            style: "aib3",
+            len: 306.0,
+            h: 126.0,
+            t: 50.0,
+            gy: 26.0,
+            gx: -46.5,
+            pwrZOffset: 168
+          };
+          gpuLabel = "308 × 155 × 68 mm (Prime RTX 5080 · Pos 2)";
+          gpuBomSpec = "ASUS Prime GeForce RTX 5080 OC (306×126×50 · 2.5-Slot · 360W)";
+          gpuPowerW = 360;
+          extraGpuKg = 0.20;
+          psuNote = `Full ATX 166 mm × 322 mm × 318 mm (${volume}, Spine Pos 2 · 58/68): shifts spine −8 mm for 53 mm AXP90-X53 CPU cooler + ASUS Prime RTX 5080 OC (306×126×50 mm) + RM1000e.`;
+        } else {
+          gpuReal = {
+            model: "ASUS Prime RTX 5070 Ti OC",
+            shortPin: "Prime 5070 Ti",
+            style: "aib3",
+            len: 304.0,
+            h: 126.0,
+            t: 50.0,
+            gy: 26.0,
+            gx: -50.5,
+            pwrZOffset: 168
+          };
+          gpuLabel = "308 × 155 × 56 mm (2.7-Slot SFF RTX 5070 Ti/5080 · Pos 3)";
+          gpuBomSpec = "ASUS Prime RTX 5070 Ti OC (304×126×50 · 2.5-Slot · 300W)";
+          gpuPowerW = 300;
+          extraGpuKg = 0.0;
+          psuNote = `Full ATX 166 mm × 322 mm × 318 mm (${volume}, Spine Pos 3 · 70/56): shifts spine −20 mm for 65 mm Noctua NH-L9x65 chromax.black CPU cooler + ASUS Prime RTX 5070 Ti OC + RM1000e.`;
+        }
+      } else if (base.id === "k11") {
         if (effSpinePos === "gpu") {
           gpuReal = {
             model: "ASUS ROG Astral RTX 5090 OC",
@@ -904,7 +1167,7 @@
         if (role === "CPU Cooler") return ["CPU Cooler", cpuCoolerBom];
         if (role === "GPU" && gpuBomSpec) return ["GPU", gpuBomSpec];
         if (role === "Fans" && base.id === "kaio") return ["Fans", "3× ROG 120×27 mm High-Static PWM (top 38 mm 360 rad)"];
-        return [role, spec];
+        return mapPlatformPart(role, spec);
       });
       return {
         ...base,
@@ -925,17 +1188,63 @@
         spineOffset,
         supportsSpine: true,
         cpuCoolerStyle,
+        cpuPlatform: effCpuPlatform,
+        supportsIntel,
+        cpuShortPin,
+        moboShort,
+        cpuPowerDeltaW,
         gpuPowerW,
         extraGpuKg,
-        badge: `${base.badge} · Full ATX${spineBadgeTag}`,
+        badge: `${base.badge} · Full ATX${spineBadgeTag}${cpuBadgeTag}`,
         psuLabel: "Full ATX (150×86×140 · fan ↓)",
         psuShortPin: "RM1000e",
         psuNote
       };
     }
 
-    function getSubassemblies(variantKey, psuMode, spinePos) {
-      const v = getEffectiveVariant(variantKey, psuMode, spinePos);
+    function getEffectiveRealParts(v, opts = {}) {
+      const accessories = opts.accessories || (typeof state !== "undefined" ? state.accessories : {});
+      const filters = opts.filters !== undefined
+        ? opts.filters
+        : (typeof state !== "undefined" ? !!state.layers.filters : true);
+      const cpuAioOn = !!accessories.cpuAio120 && (v.id === "k9" || v.id === "k11" || v.id === "kaio");
+      const rows = (v.realParts || []).map(([role, spec]) => {
+        if (cpuAioOn && role === "CPU Cooler") {
+          return ["CPU Cooler", "120 mm Slim CPU AIO + NF-A12x15 (K-MOD-AIO120)"];
+        }
+        if (!filters && role === "Dust Filters") {
+          return ["Dust Filters", "Removed (Open Mesh · +15% CFM)"];
+        }
+        return [role, spec];
+      });
+      if (accessories.hddCage) {
+        const hddSpec = (v.id === "k11" || v.id === "kaio")
+          ? "2× 3.5\" NAS HDD (K-MOD-HDD Front +X Cage)"
+          : (v.id === "k9"
+            ? "1× 3.5\" NAS HDD (K-MOD-HDD Front +X Cage)"
+            : (v.id === "k7"
+              ? "2× M.2 2280 NVMe Caddy (K-MOD-HDD Front +X)"
+              : "2× 2.5\" SATA SSD (K-MOD-HDD Front Bay)"));
+        rows.push(["NAS Bay", hddSpec]);
+      }
+      if (accessories.ssdDock) {
+        rows.push(["Side Dock", "USB4 40Gbps NVMe / 2.5\" Side Dock (K-ACC-DOCK)"]);
+      }
+      if (accessories.frontScreen) {
+        rows.push([
+          "Telemetry",
+          v.family === "itx"
+            ? "5.0\" IPS Flush Front Telemetry Display (K-MOD-LCD)"
+            : "3.5\" IPS Flush Front Telemetry Display (K-MOD-LCD)"
+        ]);
+      }
+      return rows;
+    }
+
+    function getSubassemblies(variantKey, psuMode, spinePos, opts) {
+      const cpuPlatform = (opts && opts.cpuPlatform) || (typeof state !== "undefined" ? state.cpuPlatform : "amd");
+      const v = getEffectiveVariant(variantKey, psuMode, spinePos, cpuPlatform);
+      const effParts = getEffectiveRealParts(v, opts);
       if (v.family === "fw") {
         const isFw5 = v.id === "fw5";
         return [
@@ -990,7 +1299,7 @@
             id: "hardware",
             label: "AI Max+ 395 + SN850X + PSU",
             layer: "hardware",
-            parts: v.realParts.map((r) => r[1]),
+            parts: effParts.map((r) => r[1]),
             orientation: "PETG-CF or ASA handles 120W sustained / 140W boost TDP cleanly without thermal softening.",
             dfam: "Framework Desktop AMD Ryzen AI Max+ 395 mainboard (128 GB LPDDR5x-8533 + 40-CU Radeon 8060S) pairs a bonded 49 mm finstack + Noctua NF-A12x25 with dual WD_BLACK SN850X NVMe drives, an Intel X550-T2 10GbE LP NIC, and " + (isFw5 ? "Enhance ENP-7660B 600W Flex-ATX." : "Corsair SF750 Platinum ATX 3.1."),
             fasteners: "4× ITX standoffs, PSU UNC screws, M3 Noctua fan mounts"
@@ -1035,6 +1344,15 @@
       }
       if (v.family === "itx") {
         const isAio = !!v.isAio;
+        const activeCoolerSpec = effParts.find((r) => r[0] === "CPU Cooler")?.[1] || "";
+        const activeCoolerText = activeCoolerSpec.includes("AIO")
+          ? "120 mm Slim CPU AIO"
+          : (activeCoolerSpec.includes("NH-L9x65")
+            ? "65 mm Noctua NH-L9x65"
+            : (activeCoolerSpec.includes("X53") ? "53 mm AXP90-X53" : "47 mm AXP90-X47"));
+        const gpuIoPorts = (v.gpuReal.style === "astral" || v.gpuReal.style === "astral_lc")
+          ? "3× DP 2.1b + 2× HDMI 2.1b"
+          : "3× DP 2.1b + HDMI 2.1b";
         return [
           {
             id: "all",
@@ -1101,20 +1419,20 @@
             id: "hardware",
             label: `${v.gpuReal.shortPin} + ${v.cpuShortPin} + ${v.psuShortPin}`,
             layer: "hardware",
-            parts: v.realParts.map((r) => r[1]),
-            orientation: isAio ? "Sealed GPU waterblock + 360 mm top exhaust rad & 53 mm copper CPU cooler; PETG-CF or ASA recommended." : "No bottom fan required—open lower-front plenum improves cable clearance; PETG-CF or ASA recommended near exhaust airflow.",
+            parts: effParts.map((r) => r[1]),
+            orientation: isAio ? `Sealed GPU waterblock + 360 mm top exhaust rad & ${activeCoolerText}; PETG-CF or ASA recommended.` : "No bottom fan required—open lower-front plenum improves cable clearance; PETG-CF or ASA recommended near exhaust airflow.",
             dfam: isAio
-              ? `180° inverted ROG Strix B650E-I links over the top edge via a 20 cm double-reverse PCIe 5.0 riser (8.5 mm clear under the top 360 fans) to ${v.gpuReal.model} with sealed full-coverage GPU rear I/O (3× DP 2.1b + HDMI 2.1b + slotted exhaust grille) while ${v.psuShortPin} exhausts downward.`
-              : `180° inverted ASUS ROG Strix B650E-I links over the top edge via a 20 cm double-reverse PCIe 5.0 riser (8.3 mm clear under top fans on K7/K9, 14.3 mm on K11) to ${v.gpuReal.model} with sealed full-coverage GPU rear I/O (3× DP 2.1b + HDMI 2.1b + slotted exhaust grille, zero empty rear gaps) while ${v.psuShortPin} exhausts downward.`,
+              ? `180° inverted ${v.moboShort} links over the top edge via a 20 cm double-reverse PCIe 5.0 riser (8.5 mm clear under the top 360 fans) to ${v.gpuReal.model} with sealed full-coverage GPU rear I/O (${gpuIoPorts} + slotted exhaust grille) while ${v.psuShortPin} exhausts downward.`
+              : `180° inverted ${v.moboShort} links over the top edge via a 20 cm double-reverse PCIe 5.0 riser (8.3 mm clear under top fans on K7/K9, 14.3 mm on K11) to ${v.gpuReal.model} with sealed full-coverage GPU rear I/O (${gpuIoPorts} + slotted exhaust grille, zero empty rear gaps) while ${v.psuShortPin} exhausts downward.`,
             fasteners: "20 cm double-reverse PCIe 5.0 riser; UNC rad & PSU screws; M3 Noctua fan screws"
           },
           {
             id: "wiring",
             label: "PSU, Front I/O & LED Wiring",
             layer: "wiring",
-            parts: ["24-pin ATX (220 mm)", "8-pin EPS12V CPU (160 mm)", "12V-2x6 GPU (340 mm)", "cable_front_usbc (USB-C/F_PANEL)", "cable_led_ctrl (5V SATA + SW)"],
+            parts: ["24-pin ATX (220 mm)", "8-pin EPS12V CPU (160 mm)", v.id === "k7" ? "8-pin PCIe GPU (300 mm)" : "12V-2x6 GPU (340 mm)", "cable_front_usbc (USB-C/F_PANEL)", "cable_led_ctrl (5V SATA + SW)"],
             orientation: "Unsleeved PTFE or silicone PSU harnesses climb through the open 21 mm baffle slot while USB Type-C Key-A and 6-ch LED controller leads tuck cleanly along the right/lower-front plenum.",
-            dfam: "24-pin hugs the front edge ahead of DIMMs, 8-pin EPS runs to the rear header, 12V-2x6 climbs the spine, USB-C Key-A routes outboard past the LED hub into the bottom-front board header, and SATA 5V + LED-SW leads feed the 6-ch ARGB controller.",
+            dfam: `24-pin hugs the front edge ahead of DIMMs, 8-pin EPS runs to the rear header, ${v.id === "k7" ? "8-pin PCIe" : "12V-2x6"} climbs the spine, USB-C Key-A routes outboard past the LED hub into the bottom-front board header, and SATA 5V + LED-SW leads feed the 6-ch ARGB controller.`,
             fasteners: "Molded PSU & Key-A plugs, low-profile combs, 6-ch 5V ARGB headers"
           },
           {
@@ -1124,7 +1442,7 @@
             parts: ["M3 × 4 mm (L) × 5 mm (OD) brass inserts"],
             orientation: "Soldered flush (or recessed 1 mm on opposite-side bracket holes per part-prep); coin-pressed on front panel.",
             dfam: "Exact part-prep locations: rail ears/pads, main & secondary spine L-arms + standoffs, above-GPU rear panel (top GPU lock), vertical rear splice blocks, gpu_lock, front split pockets, and rigid_brace front face.",
-            fasteners: isAio ? "152× M3 brass inserts" : "116 inserts (K7 / K9) or 136 inserts (K11)"
+            fasteners: `${v.inserts} brass heat-set inserts`
           },
           {
             id: "accents",
@@ -1245,11 +1563,15 @@
     }
 
     const state = {
+      activeStep: "chassis",
+      simSubTab: "thermal",
+      accFilter: "all",
       variant: "kaio",
       explode: 0,
       orientation: "vertical",
       psuMode: "sfx",
       spinePos: "gpu",
+      cpuPlatform: "amd",
       ledMode: "cyan",
       focus: "all",
       material: {
@@ -3067,24 +3389,38 @@
         build: (mb) => mb.addBox(gX, gYBot - 1.18, zSag, Math.min(28, gT - 6), 2.05, 18, false)
       });
 
+      const isIntel = v.cpuPlatform === "intel";
       makePart({
         id: "hw_mobo", layer: "hardware", group: "hardware", color: PALETTE.PCB, explodeVec: [38, 6, 0],
         build: (mb) => {
-          // 180-deg inverted ASUS ROG Strix B650E-I on +X shifted by +spineX
+          // 180-deg inverted Mini-ITX motherboard on +X shifted by +spineX
           const mz = -hz + 92, mx = 10.5 + spineX;
           mb.addBox(mx, my, mz, 2.4, 170, 170, false);
-          mb.addBox(13.2 + spineX, 17.0 + yShift, -hz + 88.0, 2.8, 42, 42, false);
+          mb.addBox(13.2 + spineX, 17.0 + yShift, -hz + 88.0, 2.8, isIntel ? 46 : 42, isIntel ? 38 : 42, false);
           mb.addBox(14.8 + spineX, 89.0 + yShift, -hz + 74.0, 6.0, 7.5, 88, false);
         }
       });
+      if (isIntel) {
+        makePart({
+          id: "hw_cpu_ilm", layer: "hardware", group: "hardware", color: PALETTE.ALUM, explodeVec: [39, 6, 0],
+          build: (mb) => {
+            const cy = 17.0 + yShift, cz = -hz + 88.0, ix = 13.8 + spineX;
+            mb.addBox(ix, cy, cz - 20.5, 1.4, 48, 3.0, false);
+            mb.addBox(ix, cy, cz + 20.5, 1.4, 48, 3.0, false);
+            mb.addBox(ix, cy - 23.0, cz, 1.4, 3.0, 44.0, false);
+            mb.addBox(ix, cy + 23.0, cz, 1.4, 3.0, 44.0, false);
+          }
+        });
+      }
       makePart({
         id: "hw_mobo_heatsinks", layer: "hardware", group: "hardware", color: PALETTE.RAM_HS, explodeVec: [38, 6, 0],
         build: (mb) => {
-          mb.addBox(24.5 + spineX, 14.0 + yShift, -hz + 23.0, 25.0, 82.0, 28.0, false);
+          mb.addBox((isIntel ? 26.5 : 24.5) + spineX, 14.0 + yShift, -hz + 23.0, isIntel ? 29.0 : 25.0, 82.0, 28.0, false);
           for (let vf = 0; vf < 5; vf++) {
             mb.addBox(19.0 + spineX, -34.8 + yShift, -hz + 46.0 + vf * 18.0, 14.0, 6.4, 2.6, false);
           }
           mb.addBox(19.0 + spineX, 74.5 + yShift, -hz + 88.0, 14.0, 16.0, 74.0, false);
+          if (isIntel) mb.addBox(28.5 + spineX, 74.5 + yShift, -hz + 88.0, 4.0, 15.0, 72.0, false);
           mb.addBox(27.5 + spineX, 70.0 + yShift, -hz + 88.0, 2.6, 2.2, 66.0, true);
           mb.addBox(27.5 + spineX, 74.5 + yShift, -hz + 88.0, 2.6, 2.2, 66.0, true);
           mb.addBox(27.5 + spineX, 79.0 + yShift, -hz + 88.0, 2.6, 2.2, 66.0, true);
@@ -3201,10 +3537,22 @@
 
       makePart({
         id: "hw_gpu", layer: "hardware", group: "hardware",
-        color: (gSpec.style === "waterforce" || gSpec.style === "astral_lc") ? PALETTE.WATERBLOCK : PALETTE.GPU,
+        color: gSpec.style === "fe" ? PALETTE.GPU_FE_FRAME : ((gSpec.style === "waterforce" || gSpec.style === "astral_lc") ? PALETTE.WATERBLOCK : PALETTE.GPU),
         explodeVec: [-42, 6, 0],
         build: (mb) => {
-          if (gSpec.style === "astral") {
+          if (gSpec.style === "fe") {
+            // NVIDIA GeForce RTX 5090 Founders Edition (304×137×40 mm 2-slot Double Flow-Through unibody frame)
+            mb.addBox(gX, gYTop - 3.25, gzReal, gT, 6.5, gLen, false);
+            mb.addBox(gX, gYBot + 3.25, gzReal, gT, 6.5, gLen, false);
+            mb.addBox(gX, gY, gZMin + 5.0, gT, gH - 13.4, 10.0, false);
+            mb.addBox(gX, gY, gZMax - 5.0, gT, gH - 13.4, 10.0, false);
+            mb.addBox(gX, gY, gzReal, gT - 2.0, gH - 13.4, 36.0, false);
+            [-1, 1].forEach((zs) => {
+              const fz = gzReal + zs * (gLen * 0.25);
+              mb.addFrame2D(gXFront + 5.5, gY, fz, 116.0, gH - 13.6, 0, 0, 106, 106, 10.5, "x", true);
+              mb.addFrame2D(gXBack - 1.5, gY, fz, 116.0, gH - 13.6, 0, 0, 106, 106, 3.0, "x", true);
+            });
+          } else if (gSpec.style === "astral") {
             // ASUS ROG Astral RTX 5090 OC (357.6×149.3×76.0 mm die-cast frame + 3 front + 1 rear fan aperture)
             mb.addBox(gX, gYTop - 4.25, gzReal, gT, 8.5, gLen, false);
             mb.addBox(gX, gYBot + 4.25, gzReal, gT, 8.5, gLen, false);
@@ -3262,8 +3610,23 @@
         }
       });
       makePart({
-        id: "hw_gpu_fins", layer: "hardware", group: "hardware", color: PALETTE.ALUM, explodeVec: [-42, 6, 0],
+        id: "hw_gpu_fins", layer: "hardware", group: "hardware",
+        color: gSpec.style === "fe" ? PALETTE.GPU_FIN : PALETTE.ALUM,
+        explodeVec: [-42, 6, 0],
         build: (mb) => {
+          if (gSpec.style === "fe") {
+            const xFin0 = gXFront + 10.8, xFin1 = gXBack - 3.2;
+            const xFinMid = (xFin0 + xFin1) / 2, xFinD = xFin1 - xFin0;
+            const finH = gH - 15.0;
+            [-1, 1].forEach((zs) => {
+              const bayCz = gzReal + zs * (gLen * 0.25);
+              for (let f = 0; f < 9; f++) {
+                const fz = (bayCz - 52.0) + f * (104.0 / 8);
+                mb.addBox(xFinMid, gY, fz, xFinD, finH, 1.4, true);
+              }
+            });
+            return;
+          }
           if (gSpec.style === "waterforce") {
             mb.addBox(gXBack - 1.0, gY, gzReal + 2.0, 2.0, gH - 24.8, gLen - 53.0, false);
             for (let f = 0; f < 10; f++) {
@@ -3307,12 +3670,16 @@
         }
       });
       if (gSpec.style !== "waterforce") {
-        const gpuFanSz = gSpec.style === "astral" ? 92 : (gSpec.style === "astral_lc" ? 84 : (gSpec.style === "aib3" ? (gLen > 330 ? 90 : 78) : 72));
+        const gpuFanSz = gSpec.style === "fe"
+          ? 104
+          : (gSpec.style === "astral" ? 92 : (gSpec.style === "astral_lc" ? 84 : (gSpec.style === "aib3" ? (gLen > 330 ? 90 : 78) : 72)));
         const gpuFanZs = (gSpec.style === "astral" || gSpec.style === "aib3")
           ? [-1, 0, 1].map((zi) => gzReal + zi * (gLen * 0.30))
-          : (gSpec.style === "astral_lc"
-            ? [gzReal + gLen * 0.24]
-            : [-1, 1].map((zs) => gzReal + zs * (gLen * 0.22)));
+          : (gSpec.style === "fe"
+            ? [-1, 1].map((zs) => gzReal + zs * (gLen * 0.25))
+            : (gSpec.style === "astral_lc"
+              ? [gzReal + gLen * 0.24]
+              : [-1, 1].map((zs) => gzReal + zs * (gLen * 0.22))));
         gpuFanZs.forEach((fz, idx) => {
           const gCtr = [gXFront + 5.8, gY, fz];
           const gSpin = { center: gCtr, axis: "x", dir: idx % 2 === 0 ? 1 : -1, speedScale: 1.15 };
@@ -3344,6 +3711,10 @@
         makePart({
           id: "hw_gpu_fans_halo_led", layer: "hardware", group: "hardware", color: PALETTE.LED_GLOW, isLed: true, ledPhase: 0.22, explodeVec: [-42, 6, 0],
           build: (mb) => {
+            if (gSpec.style === "fe") {
+              mb.addBox(gXFront + 4.0, gYTop - 2.0, gzReal, 2.4, 1.8, 68.0, true);
+              return;
+            }
             gpuFanZs.forEach((fz) => {
               mb.addAnnularRing([gY, fz], gpuFanSz * 0.415, gpuFanSz * 0.442, gXFront + 0.8, gXFront + 2.0, "x", 24, true);
             });
@@ -3379,7 +3750,7 @@
             mb.addFrame2D(xPort, openCy + dy, -hz + 4.7, 7.4, 17.6, 0, 0, 5.8, 16.0, 0.6, "z", true);
           });
           mb.addFrame2D(xPort, openCy - 32, -hz + 4.7, 6.8, 16.6, 0, 0, 5.2, 15.0, 0.6, "z", true);
-          if (v.id === "k11") {
+          if (gSpec.style === "astral" || gSpec.style === "astral_lc") {
             mb.addFrame2D(xPort, openCy - 50, -hz + 4.7, 6.8, 14.0, 0, 0, 5.2, 12.4, 0.6, "z", true);
           }
         }
@@ -3392,7 +3763,7 @@
             mb.addBox(xPort, openCy + dy, -hz + 4.2, 5.6, 15.8, 1.4, false);
           });
           mb.addBox(xPort, openCy - 32, -hz + 4.2, 5.0, 14.8, 1.4, false);
-          if (v.id === "k11") {
+          if (gSpec.style === "astral" || gSpec.style === "astral_lc") {
             mb.addBox(xPort, openCy - 50, -hz + 4.2, 5.0, 12.2, 1.4, false);
           }
           // Slotted rear exhaust louver arrays strictly within each cooler slot bay
@@ -3478,13 +3849,13 @@
         });
       }
       makePart({
-        id: "hw_top_fans_frame", layer: "hardware", group: "hardware", color: PALETTE.NOCTUA_TAN, explodeVec: [0, 50, 0],
+        id: "hw_top_fans_frame", layer: "hardware", group: "hardware", color: isThickRad ? PALETTE.CHROMAX_FAN : PALETTE.NOCTUA_TAN, explodeVec: [0, 50, 0],
         build: (mb) => {
           topZs.forEach((fz) => addDetailedFan(mb, null, [0, fyTop, fz], 120, fanThickTop, "y", 7, false));
         }
       });
       makePart({
-        id: "hw_top_fans_pads", layer: "hardware", group: "hardware", color: PALETTE.NOCTUA_BROWN, explodeVec: [0, 50, 0],
+        id: "hw_top_fans_pads", layer: "hardware", group: "hardware", color: isThickRad ? PALETTE.TPU : PALETTE.NOCTUA_BROWN, explodeVec: [0, 50, 0],
         build: (mb) => {
           topZs.forEach((fz) => addFanCornerPads(mb, [0, fyTop, fz], 120, fanThickTop, "y"));
         }
@@ -3499,7 +3870,7 @@
         const tCtr = [0, fyTop, fz];
         const tSpin = { center: tCtr, axis: "y", dir: 1, speedScale: 1.0 };
         makePart({
-          id: `hw_top_fan_rotor_${idx}`, layer: "hardware", group: "hardware", color: PALETTE.NOCTUA_BROWN, explodeVec: [0, 50, 0],
+          id: `hw_top_fan_rotor_${idx}`, layer: "hardware", group: "hardware", color: isThickRad ? PALETTE.CHROMAX_HS : PALETTE.NOCTUA_BROWN, explodeVec: [0, 50, 0],
           spin: tSpin,
           build: (mb) => addDetailedFan(null, mb, tCtr, 120, fanThickTop, "y", 7, true, false)
         });
@@ -4666,8 +5037,8 @@
 
     const THERMAL_PROFILES = {
       k7: {
-        hasDiscreteGpu: true, gpuW: 115, cpuW: 95, effFactor: 0.90, maxEffCfm: 46,
-        baffleIsolation: 0.80, rthGpu: 0.23, rthCpu: 0.29, rthPsu: 0.140,
+        hasDiscreteGpu: true, gpuW: 145, cpuW: 95, effFactor: 0.90, maxEffCfm: 46,
+        baffleIsolation: 0.80, rthGpu: 0.195, rthCpu: 0.29, rthPsu: 0.140,
         wallCoupling: 0.42, filamentRec: "PETG-CF / ASA"
       },
       k9: {
@@ -4736,8 +5107,8 @@
       return alpha !== undefined ? `rgba(${r},${g},${b},${alpha})` : `rgb(${r},${g},${b})`;
     }
 
-    function getThermalAnchors(variantKey, psuMode, spinePos) {
-      const v = getEffectiveVariant(variantKey, psuMode, spinePos);
+    function getThermalAnchors(variantKey, psuMode, spinePos, cpuPlatform) {
+      const v = getEffectiveVariant(variantKey, psuMode, spinePos, cpuPlatform);
       const hx = v.w / 2, hy = v.h / 2, hz = v.l / 2;
       if (v.family === "itx") {
         const g = v.gpuReal;
@@ -4771,20 +5142,29 @@
       const profile = THERMAL_PROFILES[variantKey] || THERMAL_PROFILES.k11;
       const psuMode = (simState && simState.psuMode) || (typeof state !== "undefined" ? state.psuMode : "sfx");
       const spinePos = (simState && simState.spinePos) || (typeof state !== "undefined" ? state.spinePos : "gpu");
-      const vMeta = getEffectiveVariant(variantKey, psuMode, spinePos);
+      const cpuPlatform = (simState && simState.cpuPlatform) || (typeof state !== "undefined" ? state.cpuPlatform : "amd");
+      const vMeta = getEffectiveVariant(variantKey, psuMode, spinePos, cpuPlatform);
       const isAstral5090 = vMeta.useAtx && variantKey === "k11" && vMeta.spinePos === "gpu";
       const isBalanced5090 = vMeta.useAtx && variantKey === "k11" && vMeta.spinePos === "bal";
       const isAstralLc5090 = vMeta.useAtx && variantKey === "kaio";
+      const isK9Fe5090 = vMeta.useAtx && variantKey === "k9" && vMeta.spinePos === "gpu";
+      const isK9Prime5080 = vMeta.useAtx && variantKey === "k9" && vMeta.spinePos === "bal";
+      const isK9Cpu5070Ti = vMeta.useAtx && variantKey === "k9" && vMeta.spinePos === "cpu";
       const baseGpuW = vMeta.gpuPowerW || profile.gpuW;
-      const baseRthGpu = (isAstral5090 || isBalanced5090) ? 0.062 : (isAstralLc5090 ? 0.044 : profile.rthGpu);
-      const baseMaxCfm = (isAstral5090 || isBalanced5090) ? 114 : (isAstralLc5090 ? 116 : profile.maxEffCfm);
+      const baseRthGpu = (isAstral5090 || isBalanced5090)
+        ? 0.062
+        : (isAstralLc5090 ? 0.044 : (isK9Fe5090 ? 0.068 : (isK9Prime5080 ? 0.088 : (isK9Cpu5070Ti ? 0.100 : profile.rthGpu))));
+      const baseMaxCfm = (isAstral5090 || isBalanced5090)
+        ? 114
+        : (isAstralLc5090 ? 116 : (isK9Fe5090 ? 88 : (isK9Prime5080 ? 84 : (isK9Cpu5070Ti ? 82 : profile.maxEffCfm))));
       const preset = LOAD_PRESETS[(simState && simState.load) || "ai_full"] || LOAD_PRESETS.ai_full;
       const fanRpm = simState && Number.isFinite(simState.fanRpm) ? simState.fanRpm : 70;
       const ambientC = simState && Number.isFinite(simState.ambientC) ? simState.ambientC : 24;
 
       const gpuW = profile.hasDiscreteGpu ? baseGpuW * preset.gpuMult : 0;
+      const baseCpuW = profile.cpuW + (vMeta.cpuPowerDeltaW || 0);
       const cpuW = profile.hasDiscreteGpu
-        ? profile.cpuW * preset.cpuMult
+        ? baseCpuW * preset.cpuMult
         : profile.cpuW * Math.max(preset.cpuMult, preset.gpuMult * 0.95);
       const loadW = gpuW + cpuW;
       const psuLossW = loadW * (1 / profile.effFactor - 1);
@@ -4814,7 +5194,7 @@
       const wallMaxC = ambientC + deltaAirC * 0.65 + (primaryHotC - ambientC) * profile.wallCoupling * 0.85;
       const wallStatus = wallMaxC > 68 ? "ASA / PA6-CF req." : wallMaxC > 56 ? "ASA / PETG-CF OK" : "Cool · PETG/ASA OK";
 
-      const anchors = getThermalAnchors(variantKey, psuMode, spinePos);
+      const anchors = getThermalAnchors(variantKey, psuMode, spinePos, cpuPlatform);
       const ambNorm = clamp01(tempToNorm(ambientC));
       const sources = [
         {
@@ -4883,13 +5263,14 @@
         filtersActive,
         psuMode: vMeta.useAtx ? "atx" : "sfx",
         spinePos: vMeta.spinePos,
+        cpuPlatform: vMeta.cpuPlatform,
         sources,
         pins
       };
     }
 
     function buildAirflowPaths(variantKey, thermal) {
-      const v = getEffectiveVariant(variantKey, thermal && thermal.psuMode, thermal && thermal.spinePos);
+      const v = getEffectiveVariant(variantKey, thermal && thermal.psuMode, thermal && thermal.spinePos, thermal && thermal.cpuPlatform);
       const hx = v.w / 2, hy = v.h / 2, hz = v.l / 2;
       const amb = thermal.ambientC;
       const gpuPeak = Math.min(thermal.gpuC - 4, amb + thermal.deltaAirC * 1.65);
@@ -5126,7 +5507,8 @@
       const cfg = structCfg || state.struct;
       const psuMode = (cfg && cfg.psuMode) || (thermalResult && thermalResult.psuMode) || (typeof state !== "undefined" ? state.psuMode : "sfx");
       const spinePos = (cfg && cfg.spinePos) || (thermalResult && thermalResult.spinePos) || (typeof state !== "undefined" ? state.spinePos : "gpu");
-      const v = getEffectiveVariant(variantKey, psuMode, spinePos);
+      const cpuPlatform = (cfg && cfg.cpuPlatform) || (thermalResult && thermalResult.cpuPlatform) || (typeof state !== "undefined" ? state.cpuPlatform : "amd");
+      const v = getEffectiveVariant(variantKey, psuMode, spinePos, cpuPlatform);
       const mat = STRUCT_MATERIALS[cfg.material] || STRUCT_MATERIALS.petg_cf;
       const lcase = STRUCT_LOAD_CASES[cfg.loadCase] || STRUCT_LOAD_CASES.desktop;
       const tieRod = cfg.tieRod !== false;
@@ -5602,8 +5984,8 @@
       }
     }
 
-    function buildKansoScene(variantKey, psuMode, spinePos) {
-      const v = getEffectiveVariant(variantKey, psuMode, spinePos);
+    function buildKansoScene(variantKey, psuMode, spinePos, cpuPlatform) {
+      const v = getEffectiveVariant(variantKey, psuMode, spinePos, cpuPlatform);
       const parts = [];
       function classifyPartColor(col) {
         if (col === PALETTE.PANEL) return "panel";
@@ -5663,7 +6045,9 @@
       // Export verification hook for headless Node dry-run
       globalThis.__KANSO_TEST__ = {
         VARIANTS,
+        CPU_PLATFORMS,
         getEffectiveVariant,
+        getEffectiveRealParts,
         SHARED_MODULES,
         ACCESSORIES_CATALOG,
         THERMAL_PROFILES,
@@ -5859,7 +6243,7 @@
         gl.deleteBuffer(b.edgeBuf);
       });
       glBuffers = [];
-      scene = buildKansoScene(variantKey, state.psuMode, state.spinePos);
+      scene = buildKansoScene(variantKey, state.psuMode, state.spinePos, state.cpuPlatform);
       state.stats = scene.stats;
 
       scene.parts.forEach((part) => {
@@ -5905,7 +6289,7 @@
       const ey = part.explodeVec[1] * e;
       const ez = part.explodeVec[2] * e;
       if (part.group === "feet" && state.orientation === "horizontal") {
-        const v = getEffectiveVariant(state.variant, state.psuMode);
+        const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform);
         const rotFeet = mat4RotateZ(Math.PI / 2);
         const exMat = mat4Translate(-ey, 0, ez);
         return mat4Mul(orientRot, mat4Mul(exMat, mat4Mul(mat4Translate(v.w / 2, 0, 0), mat4Mul(rotFeet, mat4Translate(0, v.h / 2, 0)))));
@@ -6094,17 +6478,18 @@
       }
 
       const theme = getThemeColors();
-      const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos);
+      const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform);
       const thermal = computeThermalModel(state.variant, {
         ...state.sim,
         filters: !!state.layers.filters,
         tallFeet: !!state.accessories.tallFeet,
         cpuAio120: !!state.accessories.cpuAio120,
         psuMode: state.psuMode,
-        spinePos: state.spinePos
+        spinePos: state.spinePos,
+        cpuPlatform: state.cpuPlatform
       });
       const structModel = structActive
-        ? computeStructuralModel(state.variant, { ...state.struct, psuMode: state.psuMode, spinePos: state.spinePos, accessories: state.accessories }, thermal)
+        ? computeStructuralModel(state.variant, { ...state.struct, psuMode: state.psuMode, spinePos: state.spinePos, cpuPlatform: state.cpuPlatform, accessories: state.accessories }, thermal)
         : null;
 
       const cam = state.cam;
@@ -6459,7 +6844,8 @@
 
       const dispW = state.orientation === "vertical" ? v.w : v.h;
       const dispH = state.orientation === "vertical" ? v.h : v.w;
-      let dimText = `${v.name} (${v.volume}) · ${dispW} × ${dispH} × ${v.l} mm`;
+      const cpuPlatTag = v.family === "itx" ? (v.cpuPlatform === "intel" ? " · Intel" : " · AMD") : "";
+      let dimText = `${v.name} (${v.volume}) · ${dispW} × ${dispH} × ${v.l} mm${cpuPlatTag}`;
       ctx2d.font = "600 12px ui-monospace, SFMono-Regular, Menlo, monospace";
       const tw = ctx2d.measureText(dimText).width;
       const bx = 12, by = 12, bw = tw + 20, bh = 28;
@@ -6475,7 +6861,11 @@
       ctx2d.fillText(dimText, bx + 10, by + bh / 2);
 
       if (state.focus !== "all") {
-        const sub = getSubassemblies(state.variant, state.psuMode, state.spinePos).find((s) => s.id === state.focus);
+        const sub = getSubassemblies(state.variant, state.psuMode, state.spinePos, {
+          accessories: state.accessories,
+          filters: !!state.layers.filters,
+          cpuPlatform: state.cpuPlatform
+        }).find((s) => s.id === state.focus);
         if (sub) {
           const fText = `Focus: ${sub.label}`;
           const fw = ctx2d.measureText(fText).width + 20;
@@ -6588,7 +6978,7 @@
     // =========================================================================
     function setCameraPreset(preset) {
       const c = state.cam;
-      const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos);
+      const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform);
       if (preset === "iso" || preset === "reset") {
         c.targetYaw = -0.72; c.targetPitch = 0.40;
         c.targetDist = v.camDist + (v.useAtx ? 20 : 0);
@@ -6656,8 +7046,193 @@
     }, { passive: true });
 
     // =========================================================================
-    // 7. UI SYNC & INSPECTOR
+    // 7. UI SYNC, MULTI-STEP NAVIGATION & INSPECTOR
     // =========================================================================
+    const STEPS = [
+      {
+        id: "chassis",
+        num: 1,
+        label: "Chassis",
+        title: "Chassis & Layout",
+        desc: "Select chassis family, CPU platform, PSU bay, spine split, and inspect part reuse."
+      },
+      {
+        id: "style",
+        num: 2,
+        label: "Style",
+        title: "Materials, Finish & LEDs",
+        desc: "Customize shell colorway, surface finish, solid/X-Ray panels, and ARGB lighting."
+      },
+      {
+        id: "accessories",
+        num: 3,
+        label: "Accessories",
+        title: "Modular Accessories",
+        desc: "Mount snap-on & rail-bolted add-ons sharing standard M3 pitches."
+      },
+      {
+        id: "simulation",
+        num: 4,
+        label: "Simulation",
+        title: "Thermal, Airflow & Structural FEA",
+        desc: "Evaluate chimney cooling capacity, temperatures, and structural rigidity."
+      },
+      {
+        id: "cad",
+        num: 5,
+        label: "CAD & DFAM",
+        title: "CAD Layers & DFAM Inspector",
+        desc: "Control exploded assembly, layer visibility, and per-part print orientation."
+      },
+      {
+        id: "bom",
+        num: 6,
+        label: "Specs & BOM",
+        title: "Specifications & Hardware BOM",
+        desc: "Review envelope clearances, mounted accessories, and full hardware BOM."
+      }
+    ];
+
+    function syncExplodeUI() {
+      const slider = document.getElementById("explodeSlider");
+      const valEl = document.getElementById("explodeVal");
+      if (slider && Number(slider.value) !== state.explode) slider.value = String(state.explode);
+      if (valEl) valEl.textContent = `${state.explode}%`;
+      document.querySelectorAll("#explodePresetBtns button").forEach((b) => {
+        const active = Number(b.dataset.explode) === state.explode;
+        b.className = active
+          ? "px-2 py-1 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
+          : "px-2 py-1 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors";
+      });
+    }
+
+    function syncSimSubTabUI() {
+      const thermalEl = document.getElementById("simSubThermal");
+      const structEl = document.getElementById("simSubStruct");
+      const isStruct = state.simSubTab === "structural";
+      if (thermalEl) thermalEl.classList.toggle("hidden", isStruct);
+      if (structEl) structEl.classList.toggle("hidden", !isStruct);
+      document.querySelectorAll("#simSubTabs button").forEach((b) => {
+        const active = b.dataset.simSub === state.simSubTab;
+        b.className = active
+          ? "px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
+          : "px-2.5 py-1.5 text-xs font-medium rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors";
+      });
+    }
+
+    function syncStepUI() {
+      const idx = Math.max(0, STEPS.findIndex((s) => s.id === state.activeStep));
+      const cur = STEPS[idx] || STEPS[0];
+      state.activeStep = cur.id;
+
+      const kicker = document.getElementById("stepKicker");
+      const heading = document.getElementById("stepHeading");
+      const desc = document.getElementById("stepDesc");
+      const progress = document.getElementById("stepProgressText");
+      const prevBtn = document.getElementById("prevStepBtn");
+      const nextBtn = document.getElementById("nextStepBtn");
+
+      if (kicker) kicker.textContent = `Step ${cur.num} of ${STEPS.length}`;
+      if (heading) heading.textContent = cur.title;
+      if (desc) desc.textContent = cur.desc;
+      if (progress) progress.textContent = `${cur.num} / ${STEPS.length}`;
+
+      if (prevBtn) {
+        prevBtn.disabled = idx === 0;
+        prevBtn.textContent = idx > 0 ? `← ${STEPS[idx - 1].label}` : "← Previous";
+      }
+      if (nextBtn) {
+        const isLast = idx >= STEPS.length - 1;
+        nextBtn.disabled = isLast;
+        nextBtn.textContent = isLast ? "Complete" : `Next: ${STEPS[idx + 1].label} →`;
+      }
+
+      document.querySelectorAll("[data-step-panel]").forEach((panel) => {
+        panel.classList.toggle("hidden", panel.dataset.stepPanel !== cur.id);
+      });
+
+      document.querySelectorAll("#stepperNav button[data-step]").forEach((btn) => {
+        const active = btn.dataset.step === cur.id;
+        btn.setAttribute("aria-current", active ? "step" : "false");
+        btn.className = active
+          ? "min-w-[132px] md:min-w-0 shrink-0 text-left px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--background)] text-[var(--foreground)] transition-colors flex items-center gap-2"
+          : "min-w-[132px] md:min-w-0 shrink-0 text-left px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)]/40 text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]/60 transition-colors flex items-center gap-2";
+        const numBadge = btn.querySelector(".step-num");
+        if (numBadge) {
+          numBadge.className = active
+            ? "step-num w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0 bg-[var(--primary)] text-[var(--primary-foreground)]"
+            : "step-num w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0 border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]";
+        }
+      });
+
+      const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform);
+      const summaryEl = document.getElementById("activeBuildSummary");
+      if (summaryEl) {
+        const platLabel = v.family === "itx" ? (v.cpuPlatform === "intel" ? " · Intel" : " · AMD") : "";
+        const psuTag = v.useAtx ? "Full ATX" : (v.id === "fw5" ? "Flex-ATX" : "SFX");
+        const spineTag = v.supportsSpine
+          ? ` · ${v.spinePos === "cpu" ? "70/56" : (v.spinePos === "bal" ? "58/68" : "50/76")}`
+          : "";
+        summaryEl.textContent = `${v.name} · ${v.volume}${platLabel} · ${psuTag}${spineTag}`;
+      }
+
+      const subChassis = document.getElementById("stepSub-chassis");
+      if (subChassis) subChassis.textContent = `${v.name} · ${v.volume}`;
+
+      const subStyle = document.getElementById("stepSub-style");
+      if (subStyle) {
+        const presetName = MATERIAL_PRESETS[state.material.preset]?.name || "Custom";
+        const ledLabels = { cyan: "Cyan", amber: "Amber", white: "White", spectrum: "RGB", off: "Off" };
+        subStyle.textContent = `${presetName} · ${ledLabels[state.ledMode] || "LED"}`;
+      }
+
+      const activeAccCount = ACCESSORIES_CATALOG.filter((a) => {
+        const supported = !a.fits || a.fits.includes(state.variant);
+        return supported && !!state.accessories[a.key];
+      }).length;
+      const subAcc = document.getElementById("stepSub-accessories");
+      if (subAcc) subAcc.textContent = `${activeAccCount} Mounted`;
+
+      const subSim = document.getElementById("stepSub-simulation");
+      if (subSim) {
+        const simLabels = { off: "CAD View", airflow: "Airflow", thermal: "Thermal + Flow", structural: "Rigidity FEA" };
+        subSim.textContent = simLabels[state.sim.mode] || "CAD";
+      }
+
+      const subCad = document.getElementById("stepSub-cad");
+      if (subCad) {
+        const totalLayers = LAYER_DEFS.length;
+        const activeLayers = LAYER_DEFS.filter((ld) => !!state.layers[ld.key]).length;
+        subCad.textContent = `${state.focus === "all" ? "Overview" : state.focus.toUpperCase()} · ${activeLayers}/${totalLayers} layers`;
+      }
+
+      const subBom = document.getElementById("stepSub-bom");
+      if (subBom) {
+        const effRealParts = getEffectiveRealParts(v, {
+          accessories: state.accessories,
+          filters: !!state.layers.filters
+        });
+        subBom.textContent = `${effRealParts.length} Parts`;
+      }
+    }
+
+    function setActiveStep(stepId, opts = {}) {
+      if (!STEPS.some((s) => s.id === stepId)) return;
+      const changed = state.activeStep !== stepId;
+      state.activeStep = stepId;
+      syncStepUI();
+      if (changed && !opts.skipScroll) {
+        const bodyEl = document.getElementById("stepBody");
+        if (bodyEl) bodyEl.scrollTop = 0;
+      }
+      if (!opts.skipHash) {
+        try {
+          history.replaceState(null, "", `#step=${stepId}`);
+        } catch (_) {}
+      }
+      scheduleRender();
+    }
+
     function syncThermalUI() {
       const thermal = computeThermalModel(state.variant, {
         ...state.sim,
@@ -6665,21 +7240,22 @@
         tallFeet: !!state.accessories.tallFeet,
         cpuAio120: !!state.accessories.cpuAio120,
         psuMode: state.psuMode,
-        spinePos: state.spinePos
+        spinePos: state.spinePos,
+        cpuPlatform: state.cpuPlatform
       });
 
       document.querySelectorAll("#simBtns button").forEach((b) => {
         const active = b.dataset.sim === state.sim.mode;
         b.className = active
-          ? "px-2 py-0.5 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
-          : "px-2 py-0.5 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors";
+          ? "px-1.5 py-1 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors truncate"
+          : "px-1.5 py-1 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors truncate";
       });
 
       document.querySelectorAll("#loadBtns button").forEach((b) => {
         const active = b.dataset.load === state.sim.load;
         b.className = active
-          ? "px-1.5 py-0.5 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
-          : "px-1.5 py-0.5 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors";
+          ? "px-2 py-0.5 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
+          : "px-2 py-0.5 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors";
       });
 
       document.getElementById("fanRpmVal").textContent = `${state.sim.fanRpm}%`;
@@ -6687,7 +7263,7 @@
       document.getElementById("toggleTempPins").checked = state.sim.showPins;
       document.getElementById("toggleFlowPause").textContent = state.sim.paused ? "Play Anim" : "Pause Anim";
 
-      const isBotPsu = getEffectiveVariant(state.variant, state.psuMode, state.spinePos).family === "itx";
+      const isBotPsu = getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform).family === "itx";
       const rows = [
         [
           thermal.hasDiscreteGpu ? "GPU Core" : "APU + 40-CU GPU",
@@ -6733,6 +7309,8 @@
       `).join("");
 
       syncStructuralUI(thermal);
+      syncSimSubTabUI();
+      syncStepUI();
     }
 
     function syncStructuralUI(precomputedThermal) {
@@ -6742,10 +7320,11 @@
         tallFeet: !!state.accessories.tallFeet,
         cpuAio120: !!state.accessories.cpuAio120,
         psuMode: state.psuMode,
-        spinePos: state.spinePos
+        spinePos: state.spinePos,
+        cpuPlatform: state.cpuPlatform
       });
-      const st = computeStructuralModel(state.variant, { ...state.struct, psuMode: state.psuMode, spinePos: state.spinePos, accessories: state.accessories }, thermal);
-      const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos);
+      const st = computeStructuralModel(state.variant, { ...state.struct, psuMode: state.psuMode, spinePos: state.spinePos, cpuPlatform: state.cpuPlatform, accessories: state.accessories }, thermal);
+      const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform);
 
       document.querySelectorAll("#structLoadBtns button").forEach((b) => {
         const active = b.dataset.scase === state.struct.loadCase;
@@ -6817,8 +7396,26 @@
       `).join("");
     }
 
+    function selectVariant(variantKey) {
+      state.variant = variantKey;
+      if (!getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform).supportsAtx) {
+        state.psuMode = "sfx";
+      }
+      if (!getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform).supportsSpine) {
+        state.spinePos = "gpu";
+      }
+      if (!getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform).supportsIntel) {
+        state.cpuPlatform = "amd";
+      }
+      const ev = getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform);
+      state.cam.targetDist = ev.camDist + (ev.useAtx ? 20 : 0);
+      uploadScene(state.variant);
+      syncUI();
+      scheduleRender();
+    }
+
     function syncCatalogUI() {
-      const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos);
+      const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform);
       const matrixEl = document.getElementById("reuseMatrix");
       const badgeEl = document.getElementById("reuseBadge");
       const catEl = document.getElementById("accessoriesCatalog");
@@ -6828,10 +7425,10 @@
       const order = ["fw5", "fw7", "k7", "k9", "k11", "kaio"];
       if (badgeEl) badgeEl.textContent = v.reuseSummary || "";
       matrixEl.innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-1.5">
           ${order.map((k) => {
             const active = k === state.variant;
-            const mv = active ? getEffectiveVariant(k, state.psuMode, state.spinePos) : VARIANTS[k];
+            const mv = active ? getEffectiveVariant(k, state.psuMode, state.spinePos, state.cpuPlatform) : VARIANTS[k];
             return `
               <button data-matrix-var="${k}" class="text-left p-2 rounded-lg border transition-colors ${
                 active
@@ -6848,11 +7445,19 @@
             `;
           }).join("")}
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 pt-1">
           ${SHARED_MODULES.map((m) => {
-            const used = m.fits.includes(state.variant);
+            const used = m.sku === "K-END-146"
+              ? (v.family === "itx" && v.w === 146)
+              : m.sku === "K-END-166"
+              ? (v.family === "itx" && v.w >= 166)
+              : m.sku === "K-ATX-KIT"
+              ? !!v.useAtx
+              : m.sku === "K-SPINE-3POS"
+              ? !!v.supportsSpine
+              : m.fits.includes(state.variant);
             return `
-              <div class="px-2 py-1.5 rounded-lg border ${
+              <div class="px-2.5 py-1.5 rounded-lg border ${
                 used
                   ? "border-[var(--primary)]/70 bg-[var(--background)] text-[var(--foreground)]"
                   : "border-[var(--border)] bg-[var(--background)]/40 text-[var(--muted-foreground)] opacity-75"
@@ -6869,65 +7474,103 @@
         </div>
       `;
       matrixEl.querySelectorAll("button[data-matrix-var]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.variant = btn.dataset.matrixVar;
-          if (!getEffectiveVariant(state.variant, state.psuMode, state.spinePos).supportsAtx) {
-            state.psuMode = "sfx";
-          }
-          if (!getEffectiveVariant(state.variant, state.psuMode, state.spinePos).supportsSpine) {
-            state.spinePos = "gpu";
-          }
-          const ev = getEffectiveVariant(state.variant, state.psuMode, state.spinePos);
-          state.cam.targetDist = ev.camDist + (ev.useAtx ? 20 : 0);
-          uploadScene(state.variant);
-          syncUI();
-          scheduleRender();
-        });
+        btn.addEventListener("click", () => selectVariant(btn.dataset.matrixVar));
       });
 
-      const activeAccCount = ACCESSORIES_CATALOG.filter((a) => {
+      const compatCount = ACCESSORIES_CATALOG.filter((a) => !a.fits || a.fits.includes(state.variant)).length;
+      const mountedAccList = ACCESSORIES_CATALOG.filter((a) => {
         const supported = !a.fits || a.fits.includes(state.variant);
         return supported && !!state.accessories[a.key];
-      }).length;
+      });
+      const activeAccCount = mountedAccList.length;
       if (accBadgeEl) accBadgeEl.textContent = `${activeAccCount} Mounted`;
 
-      catEl.innerHTML = ACCESSORIES_CATALOG.map((acc) => {
+      const clearAccBtn = document.getElementById("clearAccBtn");
+      if (clearAccBtn) clearAccBtn.classList.toggle("hidden", activeAccCount === 0);
+
+      document.querySelectorAll("#accFilterBtns button").forEach((b) => {
+        const fk = b.dataset.accFilter;
+        const active = fk === state.accFilter;
+        if (fk === "all") b.textContent = `All (${ACCESSORIES_CATALOG.length})`;
+        else if (fk === "compat") b.textContent = `Compatible (${compatCount})`;
+        else if (fk === "mounted") b.textContent = `Mounted (${activeAccCount})`;
+        b.className = active
+          ? "px-2 py-1 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
+          : "px-2 py-1 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors";
+      });
+
+      const filteredAcc = ACCESSORIES_CATALOG.filter((acc) => {
         const supported = !acc.fits || acc.fits.includes(state.variant);
         const mounted = supported && !!state.accessories[acc.key];
-        return `
-          <div class="p-2.5 rounded-lg border flex flex-col justify-between gap-2 ${
-            mounted
-              ? "border-[var(--primary)] bg-[var(--background)]"
-              : supported
-              ? "border-[var(--border)] bg-[var(--background)]/60"
-              : "border-[var(--border)] bg-[var(--background)]/30 opacity-65"
-          }">
-            <div class="space-y-1">
-              <div class="flex items-center justify-between gap-1">
-                <span class="font-mono text-[11px] text-[var(--muted-foreground)]">${acc.sku}</span>
-                <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${acc.compat}</span>
-              </div>
-              <div class="font-semibold text-[var(--foreground)]">${acc.name}</div>
-              <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">${acc.desc}</p>
-            </div>
-            <div class="space-y-1.5 pt-1 border-t border-[var(--card-border)]">
-              <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
-                <span>${acc.filament}</span>
-                <span>${acc.fasteners}</span>
-              </div>
-              <button data-acc-key="${acc.key}" ${supported ? "" : "disabled"} class="w-full py-1 px-2 rounded-md text-xs font-medium transition-colors ${
-                !supported
-                  ? "border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] cursor-not-allowed"
-                  : mounted
-                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold"
-                  : "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]"
+        if (state.accFilter === "compat") return supported;
+        if (state.accFilter === "mounted") return mounted;
+        return true;
+      });
+
+      catEl.innerHTML = filteredAcc.length
+        ? filteredAcc.map((acc) => {
+            const supported = !acc.fits || acc.fits.includes(state.variant);
+            const mounted = supported && !!state.accessories[acc.key];
+            return `
+              <div class="p-2.5 rounded-lg border flex flex-col justify-between gap-2 ${
+                mounted
+                  ? "border-[var(--primary)] bg-[var(--background)]"
+                  : supported
+                  ? "border-[var(--border)] bg-[var(--background)]/60"
+                  : "border-[var(--border)] bg-[var(--background)]/30 opacity-65"
               }">
-                ${!supported ? `Fits ${acc.compat}` : (mounted ? "Mounted ✓" : "Add to Build")}
-              </button>
-            </div>
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-mono text-[11px] text-[var(--muted-foreground)]">${acc.sku}</span>
+                    <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${acc.compat}</span>
+                  </div>
+                  <div class="font-semibold text-[var(--foreground)]">${acc.name}</div>
+                  <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">${acc.desc}</p>
+                </div>
+                <div class="space-y-1.5 pt-1 border-t border-[var(--card-border)]">
+                  <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
+                    <span>${acc.filament}</span>
+                    <span>${acc.fasteners}</span>
+                  </div>
+                  <button data-acc-key="${acc.key}" ${supported ? "" : "disabled"} class="w-full py-1 px-2 rounded-md text-xs font-medium transition-colors ${
+                    !supported
+                      ? "border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] cursor-not-allowed"
+                      : mounted
+                      ? "bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold"
+                      : "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]"
+                  }">
+                    ${!supported ? `Fits ${acc.compat}` : (mounted ? "Mounted ✓" : "Add to Build")}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `
+          <div class="sm:col-span-2 lg:col-span-1 p-4 rounded-xl border border-dashed border-[var(--border)] text-center space-y-2 text-[var(--muted-foreground)]">
+            <p class="text-xs">No accessories match this filter.</p>
+            <button id="resetAccFilterBtn" class="px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">Show all accessories</button>
           </div>
         `;
-      }).join("");
+
+      const resetAccFilterBtn = document.getElementById("resetAccFilterBtn");
+      if (resetAccFilterBtn) {
+        resetAccFilterBtn.addEventListener("click", () => {
+          state.accFilter = "all";
+          syncCatalogUI();
+        });
+      }
+
+      const bomAccEl = document.getElementById("bomAccSummary");
+      if (bomAccEl) {
+        bomAccEl.innerHTML = mountedAccList.length
+          ? mountedAccList.map((acc) => `
+              <div class="flex items-baseline justify-between gap-2 min-w-0">
+                <span class="text-[var(--foreground)] font-medium truncate">${acc.name}</span>
+                <span class="font-mono text-[11px] text-[var(--muted-foreground)] shrink-0">${acc.sku}</span>
+              </div>
+            `).join("")
+          : `<div class="text-[var(--muted-foreground)]">No modular accessories mounted yet.</div>`;
+      }
 
       catEl.querySelectorAll("button[data-acc-key]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -7046,8 +7689,8 @@
       document.querySelectorAll("#finishBtns button").forEach((b) => {
         const active = b.dataset.finish === m.finish;
         b.className = active
-          ? "px-1 py-0.5 text-[11px] font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors truncate"
-          : "px-1 py-0.5 text-[11px] rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors truncate";
+          ? "px-1 py-1 text-[11px] font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors truncate"
+          : "px-1 py-1 text-[11px] rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors truncate";
       });
 
       document.querySelectorAll("#panelOpacityBtns button").forEach((b) => {
@@ -7056,28 +7699,52 @@
           ? "px-2 py-0.5 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
           : "px-2 py-0.5 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors";
       });
+
+      const vxBtn = document.getElementById("viewportXrayBtn");
+      if (vxBtn) {
+        vxBtn.className = state.layers.xray
+          ? "px-2 py-1 text-xs font-semibold rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
+          : "px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors";
+      }
+      syncStepUI();
     }
 
     function syncUI() {
-      const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos);
-      const subs = getSubassemblies(state.variant, state.psuMode, state.spinePos);
+      const v = getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform);
+      const subs = getSubassemblies(state.variant, state.psuMode, state.spinePos, {
+        accessories: state.accessories,
+        filters: !!state.layers.filters,
+        cpuPlatform: state.cpuPlatform
+      });
 
       syncThermalUI();
       syncCatalogUI();
       syncMaterialUI();
+      syncExplodeUI();
 
       document.querySelectorAll("#variantBtns button").forEach((b) => {
         const active = b.dataset.variant === state.variant;
         b.className = active
-          ? "px-2 py-1 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
-          : "px-2 py-1 text-xs font-medium rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors";
+          ? "px-2.5 py-2 text-xs font-semibold rounded-lg border border-[var(--primary)] bg-[var(--background)] text-[var(--foreground)] ring-1 ring-[var(--primary)]/40 transition-colors text-left"
+          : "px-2.5 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)]/50 text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]/60 transition-colors text-left";
       });
 
       document.querySelectorAll("#orientBtns button").forEach((b) => {
         const active = b.dataset.orient === state.orientation;
         b.className = active
-          ? "px-2 py-0.5 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
-          : "px-2 py-0.5 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors";
+          ? "flex-1 px-2 py-1 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
+          : "flex-1 px-2 py-1 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors";
+      });
+
+      document.querySelectorAll("#cpuPlatformBtns button").forEach((b) => {
+        const active = b.dataset.cpu === v.cpuPlatform;
+        const dimIntel = b.dataset.cpu === "intel" && !v.supportsIntel;
+        b.title = dimIntel
+          ? "FW5/FW7 use AMD AI Max+ 395 APU — switches to Kanso 7 ITX"
+          : (b.dataset.cpu === "intel" ? "Intel LGA1851 (Core Ultra + Z890-I)" : "AMD AM5 (Ryzen + B650E-I)");
+        b.className = active
+          ? "flex-1 px-2 py-1 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
+          : `flex-1 px-2 py-1 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors${dimIntel ? " opacity-60" : ""}`;
       });
 
       document.querySelectorAll("#psuBtns button").forEach((b) => {
@@ -7086,8 +7753,8 @@
         const dimAtx = b.dataset.psu === "atx" && !v.supportsAtx;
         b.title = dimAtx ? "Switches to K9 / K-AIO (166 mm ATX bay)" : "";
         b.className = active
-          ? "px-2 py-0.5 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
-          : `px-2 py-0.5 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors${dimAtx ? " opacity-60" : ""}`;
+          ? "flex-1 px-2 py-1 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
+          : `flex-1 px-2 py-1 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors${dimAtx ? " opacity-60" : ""}`;
       });
 
       document.querySelectorAll("#spineBtns button").forEach((b) => {
@@ -7099,15 +7766,15 @@
             ? "Pos 3: 70 mm CPU cooler / 56 mm GPU"
             : (b.dataset.spine === "bal" ? "Pos 2: 58 mm CPU cooler / 68 mm GPU" : "Pos 1: 50 mm CPU cooler / 76 mm GPU"));
         b.className = active
-          ? "px-2 py-0.5 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
-          : `px-2 py-0.5 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors${dimSpine ? " opacity-60" : ""}`;
+          ? "flex-1 px-1.5 py-1 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
+          : `flex-1 px-1.5 py-1 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors${dimSpine ? " opacity-60" : ""}`;
       });
 
       document.querySelectorAll("#ledBtns button").forEach((b) => {
         const active = b.dataset.led === state.ledMode;
         b.className = active
-          ? "px-2 py-0.5 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
-          : "px-2 py-0.5 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors";
+          ? "px-1.5 py-1 text-xs font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors"
+          : "px-1.5 py-1 text-xs rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors";
       });
 
       document.getElementById("specTitle").textContent = `${v.name} Specs`;
@@ -7128,12 +7795,10 @@
           <span class="text-xs font-medium tabular-nums truncate">${val}</span>
         </div>
       `).join("");
-      const cpuAioBomOn = !!state.accessories.cpuAio120 && (v.id === "k9" || v.id === "k11" || v.id === "kaio");
-      const effRealParts = (v.realParts || []).map(([role, spec]) =>
-        (cpuAioBomOn && role === "CPU Cooler")
-          ? ["CPU Cooler", "120 mm Slim CPU AIO + NF-A12x15 (K-MOD-AIO120)"]
-          : [role, spec]
-      );
+      const effRealParts = getEffectiveRealParts(v, {
+        accessories: state.accessories,
+        filters: !!state.layers.filters
+      });
       document.getElementById("realBomList").innerHTML = effRealParts.map(([role, spec]) => `
         <div class="flex items-baseline justify-between gap-2 min-w-0">
           <span class="text-[var(--muted-foreground)] shrink-0">${role}</span>
@@ -7151,8 +7816,9 @@
       lc.querySelectorAll("input").forEach((inp) => {
         inp.addEventListener("change", () => {
           state.layers[inp.dataset.layer] = inp.checked;
-          if (inp.dataset.layer === "filters") syncThermalUI();
-          if (inp.dataset.layer === "xray") syncMaterialUI();
+          if (inp.dataset.layer === "filters") syncUI();
+          else if (inp.dataset.layer === "xray") syncMaterialUI();
+          else syncStepUI();
           scheduleRender();
         });
       });
@@ -7204,23 +7870,11 @@
         <div class="text-xs"><span class="text-[var(--muted-foreground)]">Hardware:</span> ${activeSub.fasteners}</div>
         ${extraNote}
       `;
+      syncStepUI();
     }
 
     document.querySelectorAll("#variantBtns button").forEach((b) => {
-      b.addEventListener("click", () => {
-        state.variant = b.dataset.variant;
-        if (!getEffectiveVariant(state.variant, state.psuMode, state.spinePos).supportsAtx) {
-          state.psuMode = "sfx";
-        }
-        if (!getEffectiveVariant(state.variant, state.psuMode, state.spinePos).supportsSpine) {
-          state.spinePos = "gpu";
-        }
-        const ev = getEffectiveVariant(state.variant, state.psuMode, state.spinePos);
-        state.cam.targetDist = ev.camDist + (ev.useAtx ? 20 : 0);
-        uploadScene(state.variant);
-        syncUI();
-        scheduleRender();
-      });
+      b.addEventListener("click", () => selectVariant(b.dataset.variant));
     });
 
     document.querySelectorAll("#orientBtns button").forEach((b) => {
@@ -7231,17 +7885,34 @@
       });
     });
 
+    document.querySelectorAll("#cpuPlatformBtns button").forEach((b) => {
+      b.addEventListener("click", () => {
+        const plat = b.dataset.cpu;
+        if (plat === "intel" && !getEffectiveVariant(state.variant, state.psuMode, state.spinePos, "intel").supportsIntel) {
+          state.variant = "k7";
+          state.psuMode = "sfx";
+          state.spinePos = "gpu";
+        }
+        state.cpuPlatform = plat === "intel" ? "intel" : "amd";
+        const ev = getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform);
+        state.cam.targetDist = ev.camDist + (ev.useAtx ? 20 : 0);
+        uploadScene(state.variant);
+        syncUI();
+        scheduleRender();
+      });
+    });
+
     document.querySelectorAll("#psuBtns button").forEach((b) => {
       b.addEventListener("click", () => {
         const mode = b.dataset.psu;
-        if (mode === "atx" && !getEffectiveVariant(state.variant, "atx", state.spinePos).supportsAtx) {
+        if (mode === "atx" && !getEffectiveVariant(state.variant, "atx", state.spinePos, state.cpuPlatform).supportsAtx) {
           state.variant = state.variant === "k7" ? "k9" : "kaio";
         }
         state.psuMode = mode;
-        if (!getEffectiveVariant(state.variant, state.psuMode, state.spinePos).supportsSpine) {
+        if (!getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform).supportsSpine) {
           state.spinePos = "gpu";
         }
-        const ev = getEffectiveVariant(state.variant, mode, state.spinePos);
+        const ev = getEffectiveVariant(state.variant, mode, state.spinePos, state.cpuPlatform);
         state.cam.targetDist = ev.camDist + (ev.useAtx ? 20 : 0);
         uploadScene(state.variant);
         syncUI();
@@ -7252,7 +7923,7 @@
     document.querySelectorAll("#spineBtns button").forEach((b) => {
       b.addEventListener("click", () => {
         const pos = b.dataset.spine;
-        if (pos !== "gpu" && !getEffectiveVariant(state.variant, state.psuMode, pos).supportsSpine) {
+        if (pos !== "gpu" && !getEffectiveVariant(state.variant, state.psuMode, pos, state.cpuPlatform).supportsSpine) {
           if (state.variant === "k9" || state.variant === "k11") {
             state.psuMode = "atx";
           } else if (state.variant === "k7") {
@@ -7264,7 +7935,7 @@
           }
         }
         state.spinePos = pos;
-        const ev = getEffectiveVariant(state.variant, state.psuMode, state.spinePos);
+        const ev = getEffectiveVariant(state.variant, state.psuMode, state.spinePos, state.cpuPlatform);
         state.cam.targetDist = ev.camDist + (ev.useAtx ? 20 : 0);
         uploadScene(state.variant);
         syncUI();
@@ -7275,7 +7946,21 @@
     const explodeSlider = document.getElementById("explodeSlider");
     explodeSlider.addEventListener("input", () => {
       state.explode = Number(explodeSlider.value);
-      document.getElementById("explodeVal").textContent = `${state.explode}%`;
+      syncExplodeUI();
+      scheduleRender();
+    });
+
+    document.querySelectorAll("#explodePresetBtns button").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.explode = Number(b.dataset.explode);
+        syncExplodeUI();
+        scheduleRender();
+      });
+    });
+
+    document.getElementById("viewportXrayBtn").addEventListener("click", () => {
+      state.layers.xray = !state.layers.xray;
+      syncUI();
       scheduleRender();
     });
 
@@ -7297,15 +7982,51 @@
       scheduleRender();
     });
 
-    document.getElementById("mobileControlsToggle").addEventListener("click", () => {
-      const el = document.getElementById("toolbarSecondary");
-      el.classList.toggle("hidden");
-      el.classList.toggle("flex");
+    document.querySelectorAll("#stepperNav button[data-step]").forEach((b) => {
+      b.addEventListener("click", () => setActiveStep(b.dataset.step));
+    });
+
+    document.getElementById("prevStepBtn").addEventListener("click", () => {
+      const idx = STEPS.findIndex((s) => s.id === state.activeStep);
+      if (idx > 0) setActiveStep(STEPS[idx - 1].id);
+    });
+
+    document.getElementById("nextStepBtn").addEventListener("click", () => {
+      const idx = STEPS.findIndex((s) => s.id === state.activeStep);
+      if (idx >= 0 && idx < STEPS.length - 1) setActiveStep(STEPS[idx + 1].id);
+    });
+
+    document.getElementById("bomGoAccBtn").addEventListener("click", () => {
+      setActiveStep("accessories");
+    });
+
+    document.querySelectorAll("#accFilterBtns button").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.accFilter = b.dataset.accFilter;
+        syncCatalogUI();
+      });
+    });
+
+    document.getElementById("clearAccBtn").addEventListener("click", () => {
+      Object.keys(state.accessories).forEach((k) => {
+        state.accessories[k] = false;
+      });
+      syncUI();
+      scheduleRender();
+    });
+
+    document.querySelectorAll("#simSubTabs button").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.simSubTab = b.dataset.simSub;
+        syncSimSubTabUI();
+      });
     });
 
     document.querySelectorAll("#simBtns button").forEach((b) => {
       b.addEventListener("click", () => {
         state.sim.mode = b.dataset.sim;
+        if (state.sim.mode === "structural") state.simSubTab = "structural";
+        else if (state.sim.mode === "airflow" || state.sim.mode === "thermal") state.simSubTab = "thermal";
         syncThermalUI();
         scheduleRender();
       });
@@ -7389,6 +8110,7 @@
 
     document.getElementById("toggleStructView").addEventListener("click", () => {
       state.sim.mode = state.sim.mode === "structural" ? "thermal" : "structural";
+      state.simSubTab = state.sim.mode === "structural" ? "structural" : "thermal";
       syncThermalUI();
       scheduleRender();
     });
@@ -7444,6 +8166,17 @@
     initThemeToggle();
     window.addEventListener("resize", scheduleRender);
     window.addEventListener("themechange", scheduleRender);
+    if (typeof ResizeObserver !== "undefined") {
+      const vpWrap = document.getElementById("viewportWrap");
+      if (vpWrap) new ResizeObserver(() => scheduleRender()).observe(vpWrap);
+    }
+
+    try {
+      const hashMatch = /^#step=([a-z]+)$/i.exec(window.location.hash || "");
+      if (hashMatch && STEPS.some((s) => s.id === hashMatch[1].toLowerCase())) {
+        state.activeStep = hashMatch[1].toLowerCase();
+      }
+    } catch (_) {}
 
     initGL();
     uploadScene(state.variant);
